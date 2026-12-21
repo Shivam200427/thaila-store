@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL DEFAULT 'pending',
   payment_status TEXT NOT NULL DEFAULT 'unpaid',
   payment_method TEXT,
+  demo INTEGER NOT NULL DEFAULT 1,
   coupon_code TEXT,
   notes TEXT,
   created_at TEXT NOT NULL,
@@ -194,6 +195,8 @@ CREATE INDEX IF NOT EXISTS idx_events_order ON order_events(order_id);
 function connect(file) {
   const db = new DatabaseSync(file || DB_FILE);
   db.exec(SCHEMA);
+  // databases created before the demo flag existed
+  try { db.exec('ALTER TABLE orders ADD COLUMN demo INTEGER NOT NULL DEFAULT 1'); } catch { /* already present */ }
   return db;
 }
 

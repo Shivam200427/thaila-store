@@ -237,6 +237,16 @@
     if (procSub) procSub.textContent = PROC_TEXT[state.method];
     show('processing');
 
+    // take what the attempt needs, then clear the card from the page
+    var payload = instrument();
+    var last4 = state.method === 'card' ? digits(cardNumber.value).slice(-4) : '';
+    if (state.method === 'card') {
+      cardNumber.value = '';
+      cardCvv.value = '';
+      field('cardnum', false);
+      field('cvv', false);
+    }
+
     var started = Date.now();
     var minDelay = state.method === 'upi' ? 2600 : 1600;
     var session = null;
@@ -250,7 +260,7 @@
           orderNumber: orderNumber,
           method: state.method,
           outcome: forcedFail ? 'fail' : 'success',
-          instrument: instrument()
+          instrument: payload
         });
       })
       .then(function (r) {
@@ -281,7 +291,7 @@
           var pm = document.getElementById('ok-method');
           var go = document.getElementById('ok-go');
           if (pid) pid.textContent = done.paymentId;
-          if (pm) pm.textContent = METHOD_LABEL[state.method] + (state.method === 'card' ? ' •••• ' + digits(cardNumber.value).slice(-4) : '');
+          if (pm) pm.textContent = METHOD_LABEL[state.method] + (state.method === 'card' ? ' •••• ' + last4 : '');
           if (go) {
             var sep = done.redirect.indexOf('?') >= 0 ? '&' : '?';
             go.setAttribute('href', done.redirect + sep + 'paid=1');

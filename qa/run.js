@@ -121,6 +121,8 @@ async function payOrder(c, number, outcome = 'success') {
 
 /* --------------------------------- suites --------------------------------- */
 function defineSuites(ctx) {
+  const serverLog = (ctx && ctx.serverLog) || [];
+  const DB_FILE_PATH = DB;
   /* ------------------------------- sanity -------------------------------- */
   test('sanity', 'SA-01', 'Home page renders with the catalogue', async () => {
     const c = makeClient();
@@ -726,16 +728,16 @@ function defineSuites(ctx) {
       json: { orderNumber: number, method: 'card', outcome: 'success', instrument },
       headers: { 'x-csrf-token': token },
     });
-    const badNumber = await attempt({ card: { number: '4111111111111112', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
+    const badNumber = await attempt({ card: { number: '1111111111111112', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
     status(badNumber, 400, 'luhn failure');
     eq(badNumber.json.error, 'invalid_card');
-    const expired = await attempt({ card: { number: '4111111111111111', expiry: '01/20', cvv: '123', name: 'QA Buyer' } });
+    const expired = await attempt({ card: { number: '1111111111111117', expiry: '01/20', cvv: '123', name: 'QA Buyer' } });
     status(expired, 400, 'expired card');
     eq(expired.json.error, 'expired_card');
-    const badCvv = await attempt({ card: { number: '4111111111111111', expiry: '12/30', cvv: '12', name: 'QA Buyer' } });
+    const badCvv = await attempt({ card: { number: '1111111111111117', expiry: '12/30', cvv: '12', name: 'QA Buyer' } });
     status(badCvv, 400, 'short cvv');
     eq(badCvv.json.error, 'invalid_cvv');
-    const good = await attempt({ card: { number: '4111111111111111', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
+    const good = await attempt({ card: { number: '1111111111111117', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
     status(good, 200, 'valid card');
     assert(good.json.ok === true, 'a valid card is accepted');
   });
@@ -762,6 +764,87 @@ function defineSuites(ctx) {
     status(retry.verify, 200);
     const after = await c.get('/order/' + number);
     includes(after.text, 'paid');
+  });
+
+  test('regression', 'RG-18', 'A card number typed at checkout leaves no trace in the database, the session or the logs', async () => {
+    const c = makeClient();
+    await addToCart(c, 'bachpan-18l-school-bag', 1);
+    const { number } = await createOrder(c);
+    const page = await c.get('/pay/' + number);
+    const token = c.csrfFrom(page.text);
+    const CARD = '1111111111111117';
+    const SPACED = '1111 1111 1111 1117';
+    const CVV = '737';
+    await c.post('/api/payment/order', { json: { orderNumber: number }, headers: { 'x-csrf-token': token } });
+    const attempt = await c.post('/api/payment/attempt', {
+      json: { orderNumber: number, method: 'card', outcome: 'success', instrument: { card: { number: CARD, expiry: '12/30', cvv: CVV, name: 'QA Buyer' } } },
+      headers: { 'x-csrf-token': token },
+    });
+    status(attempt, 200, 'the gateway accepted the card');
+    const verify = await c.post('/api/payment/verify', {
+      json: {
+        razorpay_order_id: attempt.json.razorpay_order_id,
+        razorpay_payment_id: attempt.json.razorpay_payment_id,
+        razorpay_signature: attempt.json.razorpay_signature,
+        method: 'card',
+      },
+      headers: { 'x-csrf-token': token },
+    });
+    status(verify, 200, 'payment verified');
+
+    // the pages the buyer and the admin see carry no card number
+    for (const u of ['/order/' + number, '/account/orders', '/admin/orders']) {
+      const r = await c.get(u);
+      notIncludes(r.text, CARD, 'card number on ' + u);
+      notIncludes(r.text, SPACED, 'spaced card number on ' + u);
+    }
+
+    // the database pages, including the write-ahead log, carry no card number
+    for (const f of [DB_FILE_PATH, DB_FILE_PATH + '-wal', DB_FILE_PATH + '-shm']) {
+      let buf;
+      try { buf = fs.readFileSync(f); } catch { continue; }
+      const hay = buf.toString('latin1');
+      assert(!hay.includes(CARD), 'card number found in ' + f);
+      assert(!hay.includes(SPACED), 'spaced card number found in ' + f);
+    }
+
+    // nothing was written to the server output either
+    const log = serverLog.join('');
+    assert(!log.includes(CARD), 'card number found in the server log');
+
+    // and it never entered the session
+    assert(!JSON.stringify([...c.jar.entries()]).includes(CARD), 'card number found in the session cookie');
+  });
+
+  test('regression', 'RG-19', 'The payment sheet and the receipt say plainly that this is a demo', async () => {
+    const c = makeClient();
+    await addToCart(c, 'bachpan-18l-school-bag', 1);
+    const { number } = await createOrder(c);
+    const pay = await c.get('/pay/' + number);
+    status(pay, 200);
+    includes(pay.text, 'no payment is taken');
+    includes(pay.text, 'Demo checkout');
+    // the success screen carries the same line
+    includes(pay.text, 'no payment was taken');
+  });
+
+  test('regression', 'RG-20', 'Admin shows a demo order as a demo order, not as a normal paid order', async () => {
+    const c = makeClient();
+    await addToCart(c, 'bachpan-18l-school-bag', 1);
+    const { number } = await createOrder(c);
+    await payOrder(c, number, 'success');
+    const admin = makeClient();
+    const login = await admin.get('/admin/login');
+    await admin.post('/admin/login', { form: { _csrf: admin.csrfFrom(login.text), email: 'admin@thaila.in', password: 'Admin@12345', next: '/admin' } });
+    const list = await admin.get('/admin/orders');
+    status(list, 200);
+    includes(list.text, 'pill demo', 'the orders list badges demo orders');
+    const href = (list.text.match(new RegExp('href="(/admin/orders/\\d+)"[^>]*>' + number)) || [])[1];
+    assert(href, 'the order is not in the admin list');
+    const detail = await admin.get(href);
+    status(detail, 200);
+    includes(detail.text, 'Demo order');
+    includes(detail.text, 'Do not pack or ship');
   });
 
   /* ------------------------------ integration ---------------------------- */
@@ -981,7 +1064,7 @@ async function main() {
     process.exit(1);
   }
 
-  defineSuites({ BASE });
+  defineSuites({ BASE, serverLog });
 
   const started = Date.now();
   const results = { startedAt: new Date().toISOString(), suites: [] };

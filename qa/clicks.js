@@ -274,6 +274,7 @@ async function main() {
     payPath = new URL(page.url()).pathname;
     const body = await text();
     assert(/Amount payable/i.test(body), 'the sheet does not show the amount');
+    assert(/no payment is taken/i.test(body), 'the sheet does not say this is a demo checkout');
     assert(!/Test mode|No money moves|Simulate a failed payment/i.test(body), 'the sheet still shows demo wording');
     const methods = await page.$$eval('.pm', (bs) => bs.map((b) => b.getAttribute('data-method')));
     assert(methods.length === 4, 'expected four payment methods, got ' + methods.length);
@@ -292,7 +293,7 @@ async function main() {
   });
 
   await check('a bad card number is caught before anything is sent', async () => {
-    await fill('#card-number', '4111111111111112');
+    await fill('#card-number', '1111111111111112');
     await fill('#card-expiry', '1230');
     await fill('#card-cvv', '123');
     await page.click('#pay-go');
@@ -305,7 +306,7 @@ async function main() {
   });
 
   await check('an expired card and a short CVV are caught too', async () => {
-    await fill('#card-number', '4111111111111111');
+    await fill('#card-number', '1111111111111117');
     await fill('#card-expiry', '0120');
     await fill('#card-cvv', '12');
     await page.click('#pay-go');
@@ -323,6 +324,10 @@ async function main() {
     await page.waitForSelector('#step-success:not([hidden])', { timeout: 25000 });
     const pid = await page.$eval('#ok-pid', (el) => el.textContent.trim());
     assert(/^pay_/.test(pid), 'no payment id on the receipt: ' + pid);
+    const receipt = await page.$eval('#step-success', (el) => el.textContent);
+    assert(/no payment was taken/i.test(receipt), 'the receipt does not say no payment was taken');
+    const cardLeft = await page.evaluate(() => (document.getElementById('card-number') || {}).value);
+    assert(!cardLeft, 'the card number is still in the page after paying: ' + cardLeft);
     const method = await page.$eval('#ok-method', (el) => el.textContent.trim());
     assert(/Card/i.test(method), 'the receipt does not name the method: ' + method);
     await clickNav('#ok-go');
@@ -449,6 +454,8 @@ async function main() {
 
     let target = null;
     await go('/admin/orders');
+    const demoBadges = await page.$$eval('.pill.demo', (els) => els.length);
+    assert(demoBadges > 0, 'admin does not badge demo orders');
     const orderHrefs = await page.$$eval('a[href^="/admin/orders/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].slice(0, 6));
     for (const href of orderHrefs) {
       await go(href);

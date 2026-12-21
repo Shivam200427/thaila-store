@@ -6,6 +6,7 @@
         <div>
           <h1>Order placed</h1>
           <p>Thanks, <%= order.name.split(' ')[0] %>. We have your order and a confirmation is on its way to <%= order.email %>.</p>
+          <p class="order-demo">Demo checkout &middot; no payment was taken and no card was charged.</p>
         </div>
       </div>
     <% } else { %>

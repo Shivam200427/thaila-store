@@ -45,7 +45,7 @@ async function newOrder(page) {
 
   await page.click('.pm[data-method="card"]');
   await sleep(300);
-  await fill(page, '#card-number', '4111111111111111');
+  await fill(page, '#card-number', '1111111111111117');
   await fill(page, '#card-expiry', '1230');
   await fill(page, '#card-cvv', '123');
   await fill(page, '#card-name', 'Shivam Jain');
@@ -70,6 +70,21 @@ async function newOrder(page) {
   await sleep(300);
   await page.screenshot({ path: path.join(OUT, 'pay-5-declined.png') });
 
+  // the admin side of a demo order
+  await page.goto(BASE + '/admin/login', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.type('input[name="email"]', 'admin@thaila.in');
+  await page.type('input[name="password"]', 'Admin@12345');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 90000 }), page.click('form button[type="submit"]')]);
+  await page.goto(BASE + '/admin/orders', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await sleep(300);
+  await page.screenshot({ path: path.join(OUT, 'pay-6-admin-orders.png') });
+  const href = await page.$eval('a[href^="/admin/orders/"]', (a) => a.getAttribute('href')).catch(() => null);
+  if (href) {
+    await page.goto(BASE + href, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await sleep(300);
+    await page.screenshot({ path: path.join(OUT, 'pay-7-admin-order.png') });
+  }
+
   await browser.close();
-  console.log('wrote 5 screenshots to ' + OUT);
+  console.log('wrote screenshots to ' + OUT);
 })().catch((e) => { console.error(e); process.exit(1); });

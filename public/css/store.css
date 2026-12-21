@@ -613,3 +613,5 @@ p { margin: 0 0 1em; }
 
 .fade-up { animation: fadeUp 500ms ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.order-demo { font-family: var(--sans); font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }

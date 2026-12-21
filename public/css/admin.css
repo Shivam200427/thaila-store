@@ -83,6 +83,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px;
 .pill.shipped, .pill.processing, .pill.packed { color: #1f4f7a; border-color: #bcd0e0; background: #eff4f9; }
 .pill.cancelled, .pill.returned, .pill.refunded, .pill.failed { color: var(--bad); border-color: #e6c3bd; background: #fcf0ee; }
 .pill.pending, .pill.unpaid, .pill.on_hold { color: var(--warn); border-color: #e6d5ac; background: #fcf6e8; }
+.pill.demo { color: #6d4a1f; border-color: #ddc9a6; background: #f6ecdb; }
+.demo-banner { background: #f6ecdb; border: 1px solid #ddc9a6; color: #6d4a1f; padding: 11px 14px; border-radius: 3px; font-size: 12.5px; margin-bottom: 16px; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; gap: 7px; background: var(--sidebar); color: #f6f1e6; border: 1px solid var(--sidebar); padding: 8px 14px; border-radius: 3px; font-size: 12.5px; cursor: pointer; }

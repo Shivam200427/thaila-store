@@ -1,4 +1,5 @@
 <% if (saved) { %><div class="ok-banner">Order updated.</div><% } %>
+<% if (order.demo) { %><div class="demo-banner"><strong>Demo order.</strong> The payment on this order was simulated in the store's demo checkout. No money was taken. Do not pack or ship it.</div><% } %>
 <div class="cols">
   <div>
     <div class="panel" data-fold>

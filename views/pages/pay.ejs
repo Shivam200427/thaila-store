@@ -17,6 +17,8 @@
       </div>
     </div>
 
+    <div class="pay-note">Demo checkout &middot; no payment is taken.</div>
+
     <!-- 1. method picker ------------------------------------------------- -->
     <section class="pay-step" id="step-methods">
       <h2 class="pay-h">Choose how to pay</h2>
@@ -114,7 +116,7 @@
 
       <ul class="pay-trust">
         <li>256-bit encrypted connection</li>
-        <li>Refunds return to the same method</li>
+        <li>Card details are never stored</li>
         <li>Stuck? Write to help@thaila.in</li>
       </ul>
 
@@ -133,7 +135,8 @@
     <section class="pay-step pay-center" id="step-success" hidden aria-live="polite">
       <div class="pay-tick" aria-hidden="true">✓</div>
       <h2 class="pay-h">Payment successful</h2>
-      <p class="pay-sub" id="ok-sub"><%= money(order.total) %> paid</p>
+      <p class="pay-sub" id="ok-sub"><%= money(order.total) %></p>
+      <p class="pay-note-line">Demo checkout &middot; no payment was taken and no card was charged.</p>
       <dl class="pay-receipt">
         <div><dt>Payment ID</dt><dd id="ok-pid">—</dd></div>
         <div><dt>Method</dt><dd id="ok-method">—</dd></div>

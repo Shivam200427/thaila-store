@@ -59,6 +59,21 @@
 }
 .pay-amount b { font-family: var(--mono); font-size: 19px; font-weight: 500; }
 
+.pay-note {
+  padding: 9px var(--pad);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.pay-note-line {
+  margin: -6px 0 18px;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
 /* ---------------------------------- steps -------------------------------- */
 .pay-step {
   flex: 1;
