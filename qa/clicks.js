@@ -189,6 +189,9 @@ async function main() {
     const before = await page.$eval('#color-input', (el) => el.value);
     const swatches = await page.$$eval('.swatch', (bs) => bs.map((b) => b.getAttribute('data-color')));
     assert(swatches.length > 1, 'expected more than one colour swatch');
+    // centre the row first: the fixed buy bar covers the bottom of the screen
+    await page.evaluate(() => document.querySelector('.swatches').scrollIntoView({ block: 'center' }));
+    await sleep(200);
     await page.click(`.swatch[data-color="${swatches[1]}"]`);
     await sleep(200);
     const after = await page.$eval('#color-input', (el) => el.value);
@@ -198,6 +201,8 @@ async function main() {
   });
 
   await check('quantity stepper changes the quantity', async () => {
+    await page.evaluate(() => document.querySelector('.qty').scrollIntoView({ block: 'center' }));
+    await sleep(200);
     await page.click('.qty button[data-step="1"]');
     await page.click('.qty button[data-step="1"]');
     await sleep(150);
@@ -245,6 +250,19 @@ async function main() {
     await go('/product/' + SLUG);
     await clickNav('.buy-row button.ghost');
     assert(page.url().includes('/checkout'), 'buy now did not reach checkout, url is ' + page.url());
+  });
+
+  await check('the fixed buy bar does not hide the last line of the page', async () => {
+    await go('/product/' + SLUG);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await sleep(400);
+    const hidden = await page.evaluate(() => {
+      const bar = document.querySelector('.buy-row').getBoundingClientRect();
+      const spans = [...document.querySelectorAll('.site-footer span, .site-footer p, .site-footer a')];
+      const last = spans[spans.length - 1].getBoundingClientRect();
+      return { text: document.querySelectorAll('.site-footer span, .site-footer p, .site-footer a')[spans.length - 1].textContent.trim().slice(0, 40), overlap: Math.round(Math.max(0, last.bottom - bar.top)) };
+    });
+    assert(hidden.overlap === 0, `the last footer line ("${hidden.text}") sits ${hidden.overlap}px behind the buy bar`);
   });
 
   await check('newsletter form submits without leaving the page', async () => {

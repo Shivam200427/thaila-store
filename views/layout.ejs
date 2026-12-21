@@ -15,7 +15,7 @@
 <a class="sr" href="#main">Skip to content</a>
 <div class="announce">Free delivery over ₹1,499 &nbsp;·&nbsp; 7-day returns &nbsp;·&nbsp; Made in Indirapuram since 2026</div>
 <%- include('partials/header') %>
-<main id="main"><%- body %></main>
+<main id="main" class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>"><%- body %></main>
 <%- include('partials/footer') %>
 <script src="/js/store.js?v=<%= assetV %>" defer></script>
 </body>

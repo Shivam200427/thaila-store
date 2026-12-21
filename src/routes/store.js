@@ -144,6 +144,7 @@ module.exports = function mount(app, ctx) {
     const related = db.prepare(`SELECT p.*, (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS image
       FROM products p WHERE p.category_id=? AND p.id<>? AND p.active=1 LIMIT 4`).all(p.category_id, p.id);
     page(res, 'pages/product', {
+      bodyClass: 'has-buy-bar',
       title: `${p.name} — ${p.subtitle} | Thaila`,
       p,
       images,
