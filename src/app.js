@@ -29,7 +29,7 @@ app.disable('x-powered-by');
    a phone that had the pre-responsive store.js. The hash changes only when one
    of these files changes, so a deploy always reaches the browser. */
 const ASSET_FILES = [
-  'css/store.css', 'css/responsive.css', 'css/admin.css', 'css/admin-responsive.css',
+  'css/store.css', 'css/responsive.css', 'css/pay.css', 'css/admin.css', 'css/admin-responsive.css',
   'js/store.js', 'js/admin.js', 'js/pay.js',
 ];
 function assetVersion() {

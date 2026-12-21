@@ -174,7 +174,12 @@ function defineSuites(ctx) {
     assert(number && number.startsWith('THL-'), 'order number issued');
     const pay = await c.get('/pay/' + number);
     status(pay, 200);
-    includes(pay.text, 'Test mode');
+    includes(pay.text, 'Amount payable');
+    includes(pay.text, 'data-method="card"');
+    includes(pay.text, 'Choose how to pay');
+    notIncludes(pay.text, 'Test mode');
+    notIncludes(pay.text, 'No money moves');
+    notIncludes(pay.text, 'Simulate a failed payment');
   });
 
   test('sanity', 'SA-06', 'A test payment completes and the order shows as paid', async () => {
@@ -709,6 +714,56 @@ function defineSuites(ctx) {
     includes(after.text, 'paid');
   });
 
+  test('regression', 'RG-16', 'The gateway rejects a bad card, an expired card and a bad CVV before the bank', async () => {
+    const c = makeClient();
+    await addToCart(c, 'bachpan-18l-school-bag', 1);
+    const { number } = await createOrder(c);
+    const page = await c.get('/pay/' + number);
+    const token = c.csrfFrom(page.text);
+    const open = await c.post('/api/payment/order', { json: { orderNumber: number }, headers: { 'x-csrf-token': token } });
+    status(open, 200, 'payment session');
+    const attempt = (instrument) => c.post('/api/payment/attempt', {
+      json: { orderNumber: number, method: 'card', outcome: 'success', instrument },
+      headers: { 'x-csrf-token': token },
+    });
+    const badNumber = await attempt({ card: { number: '4111111111111112', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
+    status(badNumber, 400, 'luhn failure');
+    eq(badNumber.json.error, 'invalid_card');
+    const expired = await attempt({ card: { number: '4111111111111111', expiry: '01/20', cvv: '123', name: 'QA Buyer' } });
+    status(expired, 400, 'expired card');
+    eq(expired.json.error, 'expired_card');
+    const badCvv = await attempt({ card: { number: '4111111111111111', expiry: '12/30', cvv: '12', name: 'QA Buyer' } });
+    status(badCvv, 400, 'short cvv');
+    eq(badCvv.json.error, 'invalid_cvv');
+    const good = await attempt({ card: { number: '4111111111111111', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
+    status(good, 200, 'valid card');
+    assert(good.json.ok === true, 'a valid card is accepted');
+  });
+
+  test('regression', 'RG-17', 'A decline carries a reason the buyer can read, and the order can be paid after', async () => {
+    const c = makeClient();
+    await addToCart(c, 'bachpan-18l-school-bag', 1);
+    const { number } = await createOrder(c);
+    const page = await c.get('/pay/' + number + '?fail=1');
+    status(page, 200);
+    includes(page.text, 'data-fail="1"', 'the page carries the forced-decline flag');
+    const token = c.csrfFrom(page.text);
+    await c.post('/api/payment/order', { json: { orderNumber: number }, headers: { 'x-csrf-token': token } });
+    const declined = await c.post('/api/payment/attempt', {
+      json: { orderNumber: number, method: 'upi', outcome: 'fail', instrument: { vpa: 'qa@okhdfcbank' } },
+      headers: { 'x-csrf-token': token },
+    });
+    status(declined, 200, 'decline is a normal gateway answer');
+    eq(declined.json.ok, false);
+    assert(typeof declined.json.reason === 'string' && declined.json.reason.length > 12, 'the decline carries a reason: ' + JSON.stringify(declined.json));
+    const unpaid = await c.get('/order/' + number);
+    includes(unpaid.text, 'unpaid');
+    const retry = await payOrder(c, number, 'success');
+    status(retry.verify, 200);
+    const after = await c.get('/order/' + number);
+    includes(after.text, 'paid');
+  });
+
   /* ------------------------------ integration ---------------------------- */
   test('integration', 'IN-01', 'Browse to delivery: one order touches cart, stock, payment, admin and analytics', async () => {
     const buyer = makeClient();
@@ -834,6 +889,13 @@ function defineSuites(ctx) {
     if (orderHref) {
       const r = await admin.get(orderHref);
       out.push({ url: orderHref, html: r.text });
+    }
+    const buyer = makeClient();
+    await addToCart(buyer, 'bhandar-24l-office-backpack', 1);
+    const placed = await createOrder(buyer, { email: 'qa.csp@example.com' });
+    if (placed.number) {
+      const r = await buyer.get('/pay/' + placed.number);
+      out.push({ url: '/pay/' + placed.number, html: r.text });
     }
     const products = await admin.get('/admin/products');
     const editHref = (products.text.match(/href="(\/admin\/products\/\d+\/edit)"/) || [])[1];

@@ -316,7 +316,13 @@ module.exports = function mount(app, ctx) {
     if (!canView(req, order)) { res.status(404); return page(res, 'pages/404', { title: 'Order not found' }); }
     if (order.payment_status === 'paid') return res.redirect('/order/' + order.number);
     const items = db.prepare('SELECT * FROM order_items WHERE order_id=?').all(order.id);
-    page(res, 'pages/pay', { title: 'Payment — Thaila', order, items, keyId: pay.KEY_ID, mode: pay.MODE });
+    page(res, 'pages/pay', {
+      title: 'Payment — Thaila',
+      order, items, keyId: pay.KEY_ID, mode: pay.MODE,
+      bodyCls: 'is-pay', pageCss: '/css/pay.css', pageJs: '/js/pay.js',
+      // testing hook: /pay/<number>?fail=1 declines the next attempt
+      simulateFailure: String(req.query.fail || '') === '1',
+    });
   });
 
   // Step 1: create the Razorpay order server-side, with the amount read from the DB.
@@ -387,14 +393,18 @@ module.exports = function mount(app, ctx) {
   app.post('/api/payment/attempt', (req, res) => {
     const order = findOrder(String(req.body.orderNumber || ''));
     if (!canView(req, order)) return res.status(404).json({ error: 'order_not_found' });
+    const method = ['upi', 'card', 'netbanking', 'wallet'].indexOf(String(req.body.method)) >= 0 ? String(req.body.method) : 'upi';
+    // the gateway checks the instrument before it reaches the bank
+    const check = pay.validateInstrument(method, req.body.instrument);
+    if (!check.ok) return res.status(400).json({ ok: false, error: check.code, reason: check.reason });
     const payment = db.prepare('SELECT * FROM payments WHERE order_id=? AND status=? ORDER BY id DESC LIMIT 1').get(order.id, 'created');
     if (!payment) return res.status(400).json({ error: 'no_open_order' });
     const outcome = req.body.outcome === 'fail' ? 'failed' : 'captured';
-    const rzpPayment = pay.createPayment({ orderId: payment.provider_order_id, amount: payment.amount * 100, method: req.body.method, status: outcome });
+    const rzpPayment = pay.createPayment({ orderId: payment.provider_order_id, amount: payment.amount * 100, method, status: outcome });
     if (outcome === 'failed') {
       db.prepare('INSERT INTO payments (order_id,provider,provider_order_id,provider_payment_id,amount,status,method,created_at) VALUES (?,?,?,?,?,?,?,?)')
-        .run(order.id, 'razorpay', payment.provider_order_id, rzpPayment.id, order.total, 'failed', String(req.body.method || 'upi'), nowIso());
-      return res.json({ ok: false, error: 'payment_failed', razorpay_payment_id: rzpPayment.id });
+        .run(order.id, 'razorpay', payment.provider_order_id, rzpPayment.id, order.total, 'failed', method, nowIso());
+      return res.json({ ok: false, error: 'payment_failed', reason: pay.declineReason(method), razorpay_payment_id: rzpPayment.id });
     }
     const signature = pay.signatureFor(payment.provider_order_id, rzpPayment.id);
     res.json({
@@ -402,7 +412,7 @@ module.exports = function mount(app, ctx) {
       razorpay_order_id: payment.provider_order_id,
       razorpay_payment_id: rzpPayment.id,
       razorpay_signature: signature,
-      method: String(req.body.method || 'upi'),
+      method: method,
     });
   });
 

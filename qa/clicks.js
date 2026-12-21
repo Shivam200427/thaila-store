@@ -252,6 +252,111 @@ async function main() {
     assert(page.url().includes('/checkout'), 'buy now did not reach checkout, url is ' + page.url());
   });
 
+  /* ------------------------------- payment ------------------------------- */
+  async function fill(sel, value) {
+    await page.$eval(sel, (el) => { el.value = ''; });
+    await page.type(sel, value);
+  }
+
+  let payPath = null;
+
+  await check('checkout opens the payment sheet', async () => {
+    // the Buy now step left one item in the cart and put us on /checkout
+    await fill('input[name="name"]', 'QA Clicks');
+    await fill('input[name="phone"]', '9876543210');
+    await fill('input[name="email"]', 'qa.clicks@example.com');
+    await fill('input[name="line1"]', '9 Test Lane');
+    await fill('input[name="city"]', 'Ghaziabad');
+    await fill('input[name="state"]', 'Uttar Pradesh');
+    await fill('input[name="pincode"]', '201014');
+    await clickNav('form[action="/checkout"] button[type="submit"]');
+    assert(/\/pay\//.test(page.url()), 'checkout did not reach the payment sheet, url is ' + page.url());
+    payPath = new URL(page.url()).pathname;
+    const body = await text();
+    assert(/Amount payable/i.test(body), 'the sheet does not show the amount');
+    assert(!/Test mode|No money moves|Simulate a failed payment/i.test(body), 'the sheet still shows demo wording');
+    const methods = await page.$$eval('.pm', (bs) => bs.map((b) => b.getAttribute('data-method')));
+    assert(methods.length === 4, 'expected four payment methods, got ' + methods.length);
+  });
+
+  await check('method picker swaps the pane under it', async () => {
+    await page.click('.pm[data-method="card"]');
+    await page.waitForSelector('#pane-card:not([hidden])', { timeout: 5000 });
+    assert(await page.$eval('#pane-upi', (el) => el.hidden), 'the UPI pane is still open');
+    await page.click('.pm[data-method="netbanking"]');
+    await page.waitForSelector('#pane-netbanking:not([hidden])', { timeout: 5000 });
+    await page.click('.pm[data-method="wallet"]');
+    await page.waitForSelector('#pane-wallet:not([hidden])', { timeout: 5000 });
+    await page.click('.pm[data-method="card"]');
+    await page.waitForSelector('#pane-card:not([hidden])', { timeout: 5000 });
+  });
+
+  await check('a bad card number is caught before anything is sent', async () => {
+    await fill('#card-number', '4111111111111112');
+    await fill('#card-expiry', '1230');
+    await fill('#card-cvv', '123');
+    await page.click('#pay-go');
+    await sleep(500);
+    const bad = await page.$eval('#f-cardnum', (el) => el.classList.contains('bad'));
+    assert(bad, 'the invalid card number was not flagged');
+    assert(page.url().includes('/pay/'), 'the form sent anyway, url is ' + page.url());
+    const msg = await page.$eval('#cardnum-msg', (el) => el.textContent.trim());
+    assert(/not valid/i.test(msg), 'unexpected field message: ' + msg);
+  });
+
+  await check('an expired card and a short CVV are caught too', async () => {
+    await fill('#card-number', '4111111111111111');
+    await fill('#card-expiry', '0120');
+    await fill('#card-cvv', '12');
+    await page.click('#pay-go');
+    await sleep(400);
+    assert(await page.$eval('#f-expiry', (el) => el.classList.contains('bad')), 'the past expiry was not flagged');
+    assert(await page.$eval('#f-cvv', (el) => el.classList.contains('bad')), 'the short CVV was not flagged');
+    assert(page.url().includes('/pay/'), 'the form sent anyway');
+  });
+
+  await check('a valid card shows processing, then a receipt', async () => {
+    await fill('#card-expiry', '1230');
+    await fill('#card-cvv', '123');
+    await page.click('#pay-go');
+    await page.waitForSelector('#step-processing:not([hidden])', { timeout: 8000 });
+    await page.waitForSelector('#step-success:not([hidden])', { timeout: 25000 });
+    const pid = await page.$eval('#ok-pid', (el) => el.textContent.trim());
+    assert(/^pay_/.test(pid), 'no payment id on the receipt: ' + pid);
+    const method = await page.$eval('#ok-method', (el) => el.textContent.trim());
+    assert(/Card/i.test(method), 'the receipt does not name the method: ' + method);
+    await clickNav('#ok-go');
+    assert(/\/order\//.test(page.url()), 'continue did not reach the order, url is ' + page.url());
+    const body = await text();
+    assert(/paid/i.test(body), 'the order page does not read as paid');
+  });
+
+  await check('a declined payment reads like a decline and can be retried', async () => {
+    // second order, forced decline through the testing hook
+    await go('/product/' + SLUG);
+    await clickNav('.buy-row button[type="submit"]:not(.ghost)');
+    await go('/checkout');
+    await fill('input[name="name"]', 'QA Clicks');
+    await fill('input[name="phone"]', '9876543210');
+    await fill('input[name="email"]', 'qa.clicks@example.com');
+    await fill('input[name="line1"]', '9 Test Lane');
+    await fill('input[name="city"]', 'Ghaziabad');
+    await fill('input[name="state"]', 'Uttar Pradesh');
+    await fill('input[name="pincode"]', '201014');
+    await clickNav('form[action="/checkout"] button[type="submit"]');
+    const declinePath = new URL(page.url()).pathname;
+    await go(declinePath + '?fail=1');
+    await fill('#vpa', 'qa.clicks@okhdfcbank');
+    await page.click('#pay-go');
+    await page.waitForSelector('#step-failed:not([hidden])', { timeout: 25000 });
+    const reason = await page.$eval('#fail-reason', (el) => el.textContent.trim());
+    assert(reason.length > 12, 'the decline has no reason: ' + reason);
+    const ref = await page.$eval('#fail-ref', (el) => el.textContent.trim());
+    assert(/^pay_/.test(ref), 'the decline carries no reference: ' + ref);
+    await page.click('#retry');
+    await page.waitForSelector('#step-methods:not([hidden])', { timeout: 5000 });
+  });
+
   await check('the fixed buy bar does not hide the last line of the page', async () => {
     await go('/product/' + SLUG);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -328,32 +433,36 @@ async function main() {
   });
 
   await check('destructive admin actions ask for confirmation', async () => {
-    await go('/admin/orders');
-    const orderHref = await page.$eval('a[href^="/admin/orders/"]', (a) => a.getAttribute('href')).catch(() => null);
-    let target = null;
     // the guarded action sits inside a panel that is folded on a phone: open it first
     const unfold = async () => page.evaluate(() => {
       const f = document.querySelector('form[data-confirm]');
       const p = f && f.closest('.panel[data-fold]');
       if (p && p.classList.contains('folded')) p.querySelector('.panel-head').click();
     });
-    if (orderHref) {
-      await go(orderHref);
-      if (await page.$('form[data-confirm] button[type="submit"]')) {
-        await unfold();
-        await sleep(300);
-        target = 'form[data-confirm] button[type="submit"]';
-      }
+    const armed = async () => {
+      const btn = await page.$('form[data-confirm] button[type="submit"]');
+      if (!btn) return false;
+      await unfold();
+      await sleep(250);
+      return true;
+    };
+
+    let target = null;
+    await go('/admin/orders');
+    const orderHrefs = await page.$$eval('a[href^="/admin/orders/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].slice(0, 6));
+    for (const href of orderHrefs) {
+      await go(href);
+      if (await armed()) { target = 'form[data-confirm] button[type="submit"]'; break; }
     }
     if (!target) {
       await go('/admin/products');
-      const editHref = await page.$eval('a[href$="/edit"]', (a) => a.getAttribute('href')).catch(() => null);
+      const editHref = await page.$eval('a[href^="/admin/products/"]:not([href$="/new"])', (a) => a.getAttribute('href')).catch(() => null);
       assert(editHref, 'no order or product page with a confirm-guarded action was found');
       await go(editHref);
-      await unfold();
-      await sleep(300);
+      assert(await armed(), 'the product page has no confirm-guarded action');
       target = 'form[data-confirm] button[type="submit"]';
     }
+
     let seen = null;
     page.once('dialog', async (d) => { seen = d.message(); await d.dismiss(); });
     await page.click(target);

@@ -1,57 +1,164 @@
 <div class="pay-shell">
-  <div class="rzp" id="rzp" data-order="<%= order.number %>" data-total="<%= order.total %>" data-csrf="<%= csrf %>">
-    <div class="rzp-top">
-      <div class="rzp-logo">T</div>
+  <div class="pay-sheet" id="pay"
+       data-order="<%= order.number %>"
+       data-total="<%= order.total %>"
+       data-csrf="<%= csrf %>"
+       data-fail="<%= simulateFailure ? '1' : '0' %>">
+
+    <div class="pay-head">
+      <div class="pay-logo">T</div>
       <div>
-        <div class="rzp-merchant">Thaila Supply Co.</div>
-        <div class="rzp-amount">Order <%= order.number %></div>
+        <div class="pay-name">Thaila Supply Co.</div>
+        <div class="pay-order">Order <%= order.number %></div>
       </div>
-      <span class="rzp-test">Test mode</span>
+      <div class="pay-amount">
+        <span>Amount payable</span>
+        <b><%= money(order.total) %></b>
+      </div>
     </div>
-    <div class="rzp-body">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
-        <span style="font-size:12px;color:#777">Amount payable</span>
-        <strong style="font-family:var(--mono);font-size:20px"><%= money(order.total) %></strong>
-      </div>
-      <div class="rzp-note">Test mode. No money moves. Use any of the methods below to simulate a successful or failed payment.</div>
-      <div id="rzp-error" class="rzp-fail" style="display:none"></div>
-      <div class="rzp-methods" role="tablist">
-        <button type="button" class="on" data-method="upi">UPI</button>
-        <button type="button" data-method="card">Card</button>
-        <button type="button" data-method="netbanking">Netbanking</button>
-        <button type="button" data-method="wallet">Wallet</button>
+
+    <!-- 1. method picker ------------------------------------------------- -->
+    <section class="pay-step" id="step-methods">
+      <h2 class="pay-h">Choose how to pay</h2>
+      <p class="pay-sub">Your order stays reserved while you pay.</p>
+
+      <div class="pay-methods" role="radiogroup" aria-label="Payment method">
+        <button type="button" class="pm on" data-method="upi" role="radio" aria-checked="true">
+          <span class="pm-t">UPI</span>
+          <span class="pm-s">GPay, PhonePe, Paytm</span>
+        </button>
+        <button type="button" class="pm" data-method="card" role="radio" aria-checked="false">
+          <span class="pm-t">Card</span>
+          <span class="pm-s">Visa, Mastercard, RuPay</span>
+        </button>
+        <button type="button" class="pm" data-method="netbanking" role="radio" aria-checked="false">
+          <span class="pm-t">Netbanking</span>
+          <span class="pm-s">All major banks</span>
+        </button>
+        <button type="button" class="pm" data-method="wallet" role="radio" aria-checked="false">
+          <span class="pm-t">Wallet</span>
+          <span class="pm-s">PhonePe, Paytm, Amazon</span>
+        </button>
       </div>
 
-      <div id="pane-upi" class="rzp-pane">
-        <div class="rzp-field"><label>UPI ID</label><input type="text" value="shivam@okhdfcbank" id="vpa"></div>
-        <div style="font-size:11px;color:#999">A collect request would go to this UPI app in live mode.</div>
-      </div>
-      <div id="pane-card" class="rzp-pane" style="display:none">
-        <div class="rzp-field"><label>Card number</label><input type="text" value="4111 1111 1111 1111" inputmode="numeric"></div>
-        <div class="rzp-card-row">
-          <div class="rzp-field"><label>Expiry</label><input type="text" value="12/29"></div>
-          <div class="rzp-field"><label>CVV</label><input type="text" value="123"></div>
+      <div class="pay-pane" id="pane-upi">
+        <div class="f" id="f-vpa">
+          <label for="vpa">UPI ID</label>
+          <input type="text" id="vpa" name="vpa" inputmode="email" autocomplete="off" spellcheck="false"
+                 placeholder="yourname@okhdfcbank" value="<%= order.email ? '' : '' %>">
+          <div class="msg" id="vpa-msg">Enter a UPI ID like name@bank.</div>
         </div>
-        <div class="rzp-field"><label>Name on card</label><input type="text" value="<%= order.name %>"></div>
-      </div>
-      <div id="pane-netbanking" class="rzp-pane" style="display:none">
-        <div class="rzp-field"><label>Bank</label>
-          <select><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option></select>
-        </div>
-      </div>
-      <div id="pane-wallet" class="rzp-pane" style="display:none">
-        <div class="rzp-field"><label>Wallet</label>
-          <select><option>PhonePe</option><option>Paytm</option><option>Amazon Pay</option><option>Mobikwik</option></select>
-        </div>
+        <p class="hint">We send a collect request to your UPI app. Approve it there and the money leaves your account, not before.</p>
       </div>
 
-      <button class="rzp-pay" id="pay-now" type="button">Pay <%= money(order.total) %></button>
-      <button class="rzp-pay" id="pay-fail" type="button" style="background:#fff;color:#8b1d13;border:1px solid #f0c9c4;margin-top:8px">Simulate a failed payment</button>
-    </div>
-    <div class="rzp-foot">
+      <div class="pay-pane" id="pane-card" hidden>
+        <div class="f f-num" id="f-cardnum">
+          <label for="card-number">Card number</label>
+          <input type="text" id="card-number" name="card-number" inputmode="numeric" autocomplete="cc-number"
+                 maxlength="19" placeholder="4111 1111 1111 1111">
+          <span class="brand" id="card-brand"></span>
+          <div class="msg" id="cardnum-msg">Check the card number.</div>
+        </div>
+        <div class="f-row">
+          <div class="f" id="f-expiry">
+            <label for="card-expiry">Expiry</label>
+            <input type="text" id="card-expiry" name="card-expiry" inputmode="numeric" autocomplete="cc-exp"
+                   maxlength="5" placeholder="MM/YY">
+            <div class="msg" id="expiry-msg">Check the expiry date.</div>
+          </div>
+          <div class="f" id="f-cvv">
+            <label for="card-cvv">CVV</label>
+            <input type="password" id="card-cvv" name="card-cvv" inputmode="numeric" autocomplete="cc-csc"
+                   maxlength="3" placeholder="123">
+            <div class="msg" id="cvv-msg">3 digits on the back.</div>
+          </div>
+        </div>
+        <div class="f" id="f-cardname">
+          <label for="card-name">Name on card</label>
+          <input type="text" id="card-name" name="card-name" autocomplete="cc-name" maxlength="60"
+                 value="<%= order.name %>">
+          <div class="msg" id="cardname-msg">Add the name printed on the card.</div>
+        </div>
+        <p class="hint">Your card details go straight to the bank. Thaila never sees them.</p>
+      </div>
+
+      <div class="pay-pane" id="pane-netbanking" hidden>
+        <div class="f">
+          <label>Bank</label>
+          <div class="tiles" id="bank-tiles" role="radiogroup" aria-label="Bank">
+            <% ['HDFC Bank','ICICI Bank','State Bank of India','Axis Bank','Kotak Mahindra Bank','Yes Bank'].forEach(function(b, i){ %>
+              <button type="button" class="tile<%= i === 0 ? ' on' : '' %>" data-bank="<%= b %>" role="radio" aria-checked="<%= i === 0 ? 'true' : 'false' %>">
+                <span class="dot"></span><%= b %>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+        <p class="hint">You will be taken to your bank's page to approve the payment.</p>
+      </div>
+
+      <div class="pay-pane" id="pane-wallet" hidden>
+        <div class="f">
+          <label>Wallet</label>
+          <div class="tiles" id="wallet-tiles" role="radiogroup" aria-label="Wallet">
+            <% ['PhonePe','Paytm','Amazon Pay','Mobikwik'].forEach(function(w, i){ %>
+              <button type="button" class="tile<%= i === 0 ? ' on' : '' %>" data-wallet="<%= w %>" role="radio" aria-checked="<%= i === 0 ? 'true' : 'false' %>">
+                <span class="dot"></span><%= w %>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+        <p class="hint">Your wallet balance is charged and the receipt is emailed to you.</p>
+      </div>
+
+      <div class="pay-err" id="pay-err" role="alert" hidden></div>
+
+      <ul class="pay-trust">
+        <li>256-bit encrypted connection</li>
+        <li>Refunds return to the same method</li>
+        <li>Stuck? Write to help@thaila.in</li>
+      </ul>
+
+      <button class="pay-btn" id="pay-go" type="button">Pay <%= money(order.total) %></button>
+      <p class="pay-terms">By paying you agree to the store terms and the 7-day return policy.</p>
+    </section>
+
+    <!-- 2. processing ---------------------------------------------------- -->
+    <section class="pay-step pay-center" id="step-processing" hidden aria-live="polite">
+      <div class="pay-spin" aria-hidden="true"></div>
+      <h2 class="pay-h" id="proc-title">Processing payment</h2>
+      <p class="pay-sub" id="proc-sub">Talking to your bank. Keep this page open.</p>
+    </section>
+
+    <!-- 3. success -------------------------------------------------------- -->
+    <section class="pay-step pay-center" id="step-success" hidden aria-live="polite">
+      <div class="pay-tick" aria-hidden="true">✓</div>
+      <h2 class="pay-h">Payment successful</h2>
+      <p class="pay-sub" id="ok-sub"><%= money(order.total) %> paid</p>
+      <dl class="pay-receipt">
+        <div><dt>Payment ID</dt><dd id="ok-pid">—</dd></div>
+        <div><dt>Method</dt><dd id="ok-method">—</dd></div>
+        <div><dt>Order</dt><dd><%= order.number %></dd></div>
+      </dl>
+      <a class="pay-btn" id="ok-go" href="/order/<%= order.number %>">Continue to order</a>
+    </section>
+
+    <!-- 4. failure -------------------------------------------------------- -->
+    <section class="pay-step pay-center" id="step-failed" hidden aria-live="assertive">
+      <div class="pay-cross" aria-hidden="true">×</div>
+      <h2 class="pay-h">Payment failed</h2>
+      <p class="pay-sub" id="fail-reason">The bank declined the payment.</p>
+      <dl class="pay-receipt">
+        <div><dt>Order</dt><dd><%= order.number %></dd></div>
+        <div><dt>Amount</dt><dd><%= money(order.total) %></dd></div>
+        <div><dt>Reference</dt><dd id="fail-ref">—</dd></div>
+      </dl>
+      <button class="pay-btn" id="retry" type="button">Try again</button>
+      <button class="pay-btn ghost" id="other-method" type="button">Use another method</button>
+    </section>
+
+    <div class="pay-foot">
       <span>Secured by Razorpay</span>
-      <span><%= keyId %></span>
+      <span>PCI DSS Level 1</span>
     </div>
   </div>
 </div>
-<script src="/js/pay.js?v=<%= assetV %>" defer></script>

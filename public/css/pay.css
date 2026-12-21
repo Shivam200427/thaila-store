@@ -1,0 +1,222 @@
+/* ---------------------------------------------------------------------------
+   Payment sheet. Mobile first: the sheet is the page on a phone, full width,
+   with the pay button pinned in reach of a thumb. On a desk it becomes a
+   centred card the way a hosted checkout does.
+   --------------------------------------------------------------------------- */
+
+.is-pay .announce,
+.is-pay .site-header,
+.is-pay .newsletter,
+.is-pay .site-footer { display: none; }
+.is-pay main { padding: 0; }
+
+.pay-shell { background: var(--paper); min-height: 100vh; }
+
+.pay-sheet {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--paper-2);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 760px) {
+  .pay-shell { padding: 44px 20px 70px; display: flex; justify-content: center; }
+  .pay-sheet {
+    min-height: 0;
+    max-width: 470px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 22px 60px rgba(26, 24, 21, .10);
+    overflow: hidden;
+  }
+}
+
+/* ---------------------------------- head --------------------------------- */
+.pay-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.pay-logo {
+  width: 40px; height: 40px; border-radius: 4px;
+  background: var(--ink); color: var(--paper);
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 20px; line-height: 1;
+}
+.pay-name { font-family: var(--sans); font-size: 13.5px; font-weight: 600; }
+.pay-order {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-3); margin-top: 3px;
+}
+.pay-amount { margin-left: auto; text-align: right; }
+.pay-amount span {
+  display: block; font-family: var(--mono); font-size: 9.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+}
+.pay-amount b { font-family: var(--mono); font-size: 19px; font-weight: 500; }
+
+/* ---------------------------------- steps -------------------------------- */
+.pay-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px var(--pad) 24px;
+}
+.pay-step[hidden] { display: none; }
+.pay-h {
+  font-family: var(--serif);
+  font-size: 23px;
+  line-height: 1.12;
+  margin: 0 0 6px;
+  letter-spacing: -.01em;
+}
+.pay-sub { font-size: 13px; line-height: 1.5; color: var(--ink-3); margin: 0 0 18px; }
+
+/* -------------------------------- methods -------------------------------- */
+.pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 18px; }
+.pm {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  min-height: 66px; padding: 11px 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  text-align: left; cursor: pointer; color: var(--ink);
+  font-family: var(--sans);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.pm:active { transform: translateY(1px); }
+.pm.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pm-t { font-size: 13.5px; font-weight: 600; }
+.pm-s { font-size: 10.5px; color: var(--ink-3); line-height: 1.3; }
+
+/* --------------------------------- panes --------------------------------- */
+.pay-pane { margin-bottom: 6px; }
+.pay-pane[hidden] { display: none; }
+
+.f { margin-bottom: 13px; }
+.f > label {
+  display: block; margin-bottom: 6px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.f input, .f select {
+  width: 100%; height: 52px; padding: 0 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--sans); font-size: 16px; color: var(--ink);
+  -webkit-appearance: none; appearance: none;
+}
+.f select { background-image: none; }
+.f input:focus, .f select:focus { outline: none; border-color: var(--ink); }
+.f.bad input, .f.bad select { border-color: #a23b1f; background: #fdf5f3; }
+.f .msg { display: none; margin-top: 6px; font-size: 11.5px; color: #8b1d13; }
+.f.bad .msg { display: block; }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.f-num { position: relative; }
+.f-num .brand {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3);
+  pointer-events: none;
+}
+.hint { font-size: 11.5px; color: var(--ink-3); margin: -4px 0 14px; line-height: 1.5; }
+
+/* ------------------------------ tiles (bank) ----------------------------- */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
+.tile {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 52px; padding: 0 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--sans); font-size: 13px; color: var(--ink);
+  text-align: left; cursor: pointer;
+}
+.tile.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+.tile .dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1px solid var(--line); flex: none; display: grid; place-items: center;
+}
+.tile.on .dot { border-color: var(--ink); }
+.tile.on .dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+
+/* -------------------------------- actions -------------------------------- */
+.pay-err {
+  background: #fbeae7; border: 1px solid #f0c9c4; color: #8b1d13;
+  padding: 11px 12px; border-radius: 4px; font-size: 12.5px; line-height: 1.5;
+  margin-bottom: 13px;
+}
+.pay-err[hidden] { display: none; }
+
+.pay-trust {
+  list-style: none; margin: auto 0 18px; padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid; gap: 7px;
+}
+.pay-trust li {
+  font-size: 11.5px; color: var(--ink-3); padding-left: 16px; position: relative;
+}
+.pay-trust li::before {
+  content: ''; position: absolute; left: 2px; top: 6px;
+  width: 5px; height: 5px; border-radius: 50%; background: #9aa08f;
+}
+
+.pay-btn {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; min-height: 54px;
+  padding: 0 16px;
+  background: var(--ink); color: var(--paper-2);
+  border: 1px solid var(--ink); border-radius: 4px;
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+}
+.pay-btn.ghost { background: transparent; color: var(--ink); margin-top: 10px; }
+.pay-btn:active { transform: translateY(1px); }
+.pay-btn[disabled] { opacity: .6; cursor: progress; }
+.pay-terms { margin: 13px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); text-align: center; }
+
+/* --------------------------------- states -------------------------------- */
+.pay-center { align-items: center; justify-content: center; text-align: center; padding-top: 38px; padding-bottom: 38px; }
+.pay-center .pay-h { font-size: 24px; }
+.pay-center .pay-sub { max-width: 300px; }
+
+.pay-spin {
+  width: 46px; height: 46px; margin-bottom: 20px;
+  border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%;
+  animation: pay-spin .85s linear infinite;
+}
+@keyframes pay-spin { to { transform: rotate(360deg); } }
+
+.pay-tick, .pay-cross {
+  width: 66px; height: 66px; border-radius: 50%; margin-bottom: 18px;
+  display: grid; place-items: center; font-size: 30px; line-height: 1;
+}
+.pay-tick { background: #eaf1e7; border: 1px solid #c9dcc4; color: #2f6b34; }
+.pay-cross { background: #fbeae7; border: 1px solid #f0c9c4; color: #8b1d13; }
+
+.pay-receipt { width: 100%; margin: 8px 0 20px; border-top: 1px solid var(--line); }
+.pay-receipt > div {
+  display: flex; justify-content: space-between; gap: 14px;
+  padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left;
+}
+.pay-receipt dt {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.pay-receipt dd { margin: 0; min-width: 0; font-family: var(--mono); font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+
+.pay-foot {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 12px var(--pad) 16px; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+/* ------------------------------ desk tweaks ------------------------------ */
+@media (min-width: 760px) {
+  .pay-step { padding: 24px 26px 26px; }
+  .pay-head { padding: 18px 26px; }
+  .pay-foot { padding: 12px 26px 16px; }
+  .pay-btn:hover { background: #000; }
+  .pay-btn.ghost:hover { background: rgba(26, 24, 21, .04); }
+}
