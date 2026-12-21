@@ -5,13 +5,13 @@
   <div class="kpi"><div class="label">Refunds</div><div class="value"><%= m.refunds %></div><div class="delta">orders refunded</div></div>
 </div>
 
-<div class="panel">
+<div class="panel" data-fold>
   <div class="panel-head"><h2>Revenue, last 30 days</h2><span class="sub">daily</span></div>
   <div class="panel-body"><%- lineChart(daily30.map(function(d){ return { label: d.label, value: d.revenue }; })) %></div>
 </div>
 
 <div class="cols">
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Revenue by category</h2></div>
     <div class="panel-body">
       <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
@@ -25,7 +25,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Top cities</h2></div>
     <div class="panel-body">
       <% const maxCity = Math.max.apply(null, cityRows.map(function(c){ return c.s; }).concat([1])); %>
@@ -37,7 +37,7 @@
 </div>
 
 <div class="cols">
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Best sellers</h2><span class="sub">units and revenue</span></div>
     <div class="tbl-wrap">
       <table>
@@ -51,7 +51,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Coupons used</h2></div>
     <div class="panel-body">
       <% if (!couponRows.length) { %><p style="color:var(--ink-3)">No coupon orders yet.</p><% } %>

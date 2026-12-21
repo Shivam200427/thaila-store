@@ -6,7 +6,7 @@
       <button class="btn ghost sm" type="submit">Search</button>
     </form>
   </div>
-  <div class="tbl-wrap">
+  <div class="tbl-wrap has-cards">
     <table>
       <thead><tr><th></th><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">MRP</th><th class="num">Stock</th><th>Badge</th><th class="num">Rating</th><th>State</th><th></th></tr></thead>
       <tbody>
@@ -26,5 +26,24 @@
         <% }) %>
       </tbody>
     </table>
+  </div>
+  <div class="m-list">
+    <% rows.forEach(function(p){ %>
+      <div class="m-card">
+        <div class="m-card-main">
+          <img class="m-thumb" src="<%= p.image %>-800.jpg" alt="">
+          <div style="flex:1">
+            <div class="m-card-name"><%= p.name %></div>
+            <div class="m-card-sub"><%= p.cat_name %> · <%= p.slug %></div>
+            <div class="m-card-row"><span>Price</span><span><strong><%= money(p.price) %></strong> <s style="color:var(--ink-3)"><%= money(p.mrp) %></s></span></div>
+            <div class="m-card-row"><span>Stock</span><span><%= p.stock %></span></div>
+          </div>
+        </div>
+        <div class="m-card-foot">
+          <span class="pill <%= p.active ? 'paid' : 'failed' %>"><%= p.active ? 'live' : 'hidden' %></span>
+          <a class="btn ghost sm" href="/admin/products/<%= p.id %>">Edit</a>
+        </div>
+      </div>
+    <% }) %>
   </div>
 </div>

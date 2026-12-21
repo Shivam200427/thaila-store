@@ -15,23 +15,47 @@
         <input type="search" name="q" placeholder="Search" aria-label="Search products" value="<%= query && query.q ? query.q : '' %>">
       </form>
       <% if (user) { %>
-        <a href="/account">Account</a>
+        <a href="/account" class="signin-link">Account</a>
       <% } else { %>
-        <a href="/login">Sign in</a>
+        <a href="/login" class="signin-link">Sign in</a>
       <% } %>
       <a href="/wishlist" class="hide-sm">Saved</a>
-      <a href="/cart">Bag <span class="cart-count" id="cart-count"><%= cartCount %></span></a>
-      <button class="menu-toggle" id="menu-toggle" aria-expanded="false">Menu</button>
+      <a href="/cart" class="icon-btn" aria-label="Bag, <%= cartCount %> items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-count"><%= cartCount %></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
     </div>
   </div>
-  <div class="mobile-nav" id="mobile-nav">
-    <a href="/shop">Shop all</a>
-    <a href="/shop?group=backpacks">Backpacks</a>
-    <a href="/shop?group=purses">Purses</a>
-    <a href="/category/mens-purses">Wallets</a>
-    <a href="/category/tiffins">Tiffins</a>
-    <a href="/category/water-bottles">Bottles</a>
-    <a href="/about">About</a>
-    <a href="/track">Track an order</a>
-  </div>
 </header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-top">
+    <a class="brand" href="/">Thaila</a>
+    <button class="drawer-close" id="drawer-close" aria-label="Close menu">×</button>
+  </div>
+  <form class="drawer-search" action="/search" method="get" role="search">
+    <input type="search" name="q" placeholder="Search bags, wallets, tiffins" aria-label="Search products">
+    <button class="btn small" type="submit">Go</button>
+  </form>
+  <nav class="drawer-links" aria-label="Categories">
+    <a href="/shop">Shop all <i>48</i></a>
+    <a href="/shop?group=backpacks">Backpacks <i>24</i></a>
+    <a href="/shop?group=purses">Purses <i>6</i></a>
+    <a href="/category/mens-purses">Wallets <i>6</i></a>
+    <a href="/category/tiffins">Tiffins <i>6</i></a>
+    <a href="/category/water-bottles">Bottles <i>6</i></a>
+    <a href="/about">About Thaila</a>
+  </nav>
+  <div class="drawer-foot">
+    <% if (user) { %>
+      <a href="/account">Your account</a>
+    <% } else { %>
+      <a href="/login">Sign in</a>
+      <a href="/register">Create an account</a>
+    <% } %>
+    <a href="/wishlist">Saved items</a>
+    <a href="/track">Track an order</a>
+    <a href="/contact">Contact us</a>
+  </div>
+</div>

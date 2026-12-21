@@ -11,7 +11,7 @@
       <button class="btn ghost sm" type="submit">Search</button>
     </form>
   </div>
-  <div class="tbl-wrap">
+  <div class="tbl-wrap has-cards">
     <table>
       <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>City</th><th>Payment</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
       <tbody>
@@ -29,5 +29,23 @@
         <% }) %>
       </tbody>
     </table>
+  </div>
+  <div class="m-list">
+    <% orders.forEach(function(o){ %>
+      <div class="m-card">
+        <div class="m-card-top">
+          <a href="/admin/orders/<%= o.id %>"><%= o.number %></a>
+          <span class="pill <%= o.status %>"><%= o.status %></span>
+        </div>
+        <div class="m-card-name"><%= o.name %></div>
+        <div class="m-card-sub"><%= o.city %> · <%= fmtDate(o.created_at) %></div>
+        <div class="m-card-row"><span>Payment</span><span class="pill <%= o.payment_status %>"><%= o.payment_status %></span></div>
+        <div class="m-card-foot">
+          <strong><%= money(o.total) %></strong>
+          <a class="btn ghost sm" href="/admin/orders/<%= o.id %>">Open</a>
+        </div>
+      </div>
+    <% }) %>
+    <% if (!orders.length) { %><div class="m-card m-card-sub">No orders match.</div><% } %>
   </div>
 </div>

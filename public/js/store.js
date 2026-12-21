@@ -1,14 +1,55 @@
 (function () {
   'use strict';
 
-  var toggle = document.getElementById('menu-toggle');
-  var nav = document.getElementById('mobile-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var sortSelect = document.querySelector('.sort-form select');
+  if (sortSelect) sortSelect.addEventListener('change', function () { sortSelect.form.submit(); });
+
+  var newsForm = document.querySelector('.newsletter-form');
+  if (newsForm) newsForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var field = newsForm.querySelector('input[type=email]');
+    if (!field || !field.value.trim()) { if (field) field.focus(); return; }
+    newsForm.innerHTML = '<p class="newsletter-done">Thank you. One letter a month, nothing else.</p>';
+  });
+
+  // Footer link columns behave as columns on a desk and as closed rows on a phone.
+  var desk = window.matchMedia('(min-width: 901px)');
+  function applyFoot() {
+    document.querySelectorAll('.foot-col').forEach(function (d) { d.open = desk.matches; });
+  }
+  applyFoot();
+  if (desk.addEventListener) desk.addEventListener('change', applyFoot);
+
+  var drawer = document.getElementById('drawer');
+  var navToggle = document.getElementById('nav-toggle');
+  var drawerClose = document.getElementById('drawer-close');
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (navToggle) navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  if (navToggle) navToggle.addEventListener('click', function () { setDrawer(true); });
+  if (drawerClose) drawerClose.addEventListener('click', function () { setDrawer(false); });
+  if (drawer) {
+    drawer.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { setDrawer(false); });
     });
   }
+
+  var filters = document.getElementById('filters');
+  var filtersOpen = document.getElementById('filters-open');
+  var filtersClose = document.getElementById('filters-close');
+  var filtersDone = document.getElementById('filters-done');
+  function setFilters(open) {
+    if (!filters) return;
+    filters.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  if (filtersOpen) filtersOpen.addEventListener('click', function () { setFilters(true); });
+  if (filtersClose) filtersClose.addEventListener('click', function () { setFilters(false); });
+  if (filtersDone) filtersDone.addEventListener('click', function () { setFilters(false); });
 
   var main = document.getElementById('gallery-main');
   var thumbs = document.querySelectorAll('.thumbs button');

@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= title %></title>
 <link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/admin-responsive.css">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="admin-shell">
-  <aside class="side">
+  <div class="scrim" id="scrim"></div>
+  <aside class="side" id="admin-side">
     <div class="brand">Thaila<small>Super admin</small></div>
     <nav>
       <a href="/admin" class="<%= active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
@@ -28,6 +30,7 @@
   </aside>
   <div class="main">
     <div class="topbar">
+      <button class="side-toggle" id="side-toggle" aria-label="Admin menu" aria-controls="admin-side"><span></span></button>
       <h1><%= title.split(' — ')[0] %></h1>
       <form class="search" action="/admin/orders" method="get"><input type="search" name="q" placeholder="Order number, name, email"></form>
       <div class="who">
@@ -39,5 +42,6 @@
   </div>
 </div>
 <script src="/js/admin.js" defer></script>
+
 </body>
 </html>

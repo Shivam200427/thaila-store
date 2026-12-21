@@ -69,7 +69,7 @@
       <div class="panel">
         <div class="panel-head"><h2>Archive</h2></div>
         <div class="panel-body">
-          <form method="post" action="/admin/products/<%= product.id %>/delete" onsubmit="return confirm('Hide this product from the storefront?')">
+          <form method="post" action="/admin/products/<%= product.id %>/delete" data-confirm="Hide this product from the storefront?">
             <input type="hidden" name="_csrf" value="<%= csrf %>">
             <button class="btn danger" type="submit">Hide from storefront</button>
           </form>

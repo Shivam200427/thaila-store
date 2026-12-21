@@ -1,7 +1,7 @@
 <% if (saved) { %><div class="ok-banner">Order updated.</div><% } %>
 <div class="cols">
   <div>
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head">
         <h2>Order <%= order.number %></h2>
         <span class="pill <%= order.status %>"><%= order.status %></span>
@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head"><h2>Timeline</h2></div>
       <div class="panel-body">
         <% events.forEach(function(e){ %>
@@ -39,7 +39,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head"><h2>Payments</h2></div>
       <div class="tbl-wrap">
         <table>
@@ -62,7 +62,7 @@
   </div>
 
   <div>
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head"><h2>Update status</h2></div>
       <div class="panel-body">
         <form method="post" action="/admin/orders/<%= order.id %>/status">
@@ -78,7 +78,7 @@
           <button class="btn" type="submit">Save status</button>
         </form>
         <% if (order.payment_status === 'paid') { %>
-          <form method="post" action="/admin/orders/<%= order.id %>/refund" style="margin-top:12px" onsubmit="return confirm('Refund the full amount?')">
+          <form method="post" action="/admin/orders/<%= order.id %>/refund" style="margin-top:12px" data-confirm="Refund the full amount?">
             <input type="hidden" name="_csrf" value="<%= csrf %>">
             <button class="btn danger" type="submit">Refund <%= money(order.total) %></button>
           </form>
@@ -86,7 +86,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head"><h2>Customer</h2></div>
       <div class="panel-body">
         <div class="stat-row"><span>Name</span><b><%= order.name %></b></div>
@@ -96,7 +96,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-fold>
       <div class="panel-head"><h2>Shipping address</h2></div>
       <div class="panel-body" style="font-size:13.5px;line-height:1.6">
         <%= order.name %><br><%= order.line1 %><% if (order.line2) { %><br><%= order.line2 %><% } %><br>

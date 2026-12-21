@@ -19,32 +19,58 @@
   </div>
 
   <div class="shop-layout">
-    <aside class="filters">
-      <h4>Category</h4>
-      <a href="/shop" class="<%= !category && !query.group ? 'on' : '' %>">All products <span><%= total %></span></a>
-      <% cats.forEach(function(c){ %>
-        <a href="/category/<%= c.slug %>" class="<%= category && category.slug === c.slug ? 'on' : '' %>"><%= c.name %></a>
-      <% }) %>
-      <h4>Price</h4>
-      <% bands.forEach(function(b){ %>
-        <a href="/shop?<%= qs({ band: b[0], page: 1 }) %>" class="<%= query.band === b[0] ? 'on' : '' %>"><%= b[1] %></a>
-      <% }) %>
-      <h4>Colour</h4>
-      <% colors.forEach(function(col){ %>
-        <a href="/shop?<%= qs({ color: col, page: 1 }) %>" class="<%= query.color === col ? 'on' : '' %>"><%= col %></a>
-      <% }) %>
-      <% if (query.band || query.color || query.group || query.q) { %>
-        <h4>Clear</h4>
-        <a href="/shop">Remove all filters</a>
+    <aside class="filters" id="filters">
+      <div class="filters-close">
+        <span>Filter</span>
+        <button type="button" id="filters-close" aria-label="Close filters">×</button>
+      </div>
+
+      <details class="fgroup">
+        <summary>Category<span class="fg-val"><%= category ? category.name : (query.group === 'backpacks' ? 'Backpacks' : query.group === 'purses' ? 'Purses' : 'All products') %></span></summary>
+        <div class="fg-body">
+          <a href="/shop" class="<%= !category && !query.group ? 'on' : '' %>">All products <span><%= total %></span></a>
+          <% cats.forEach(function(c){ %>
+            <a href="/category/<%= c.slug %>" class="<%= category && category.slug === c.slug ? 'on' : '' %>"><%= c.name %></a>
+          <% }) %>
+        </div>
+      </details>
+
+      <details class="fgroup">
+        <summary>Price<span class="fg-val"><%= query.band ? (bands.find(function(b){ return b[0] === query.band }) || ['', 'Any'])[1] : 'Any' %></span></summary>
+        <div class="fg-body">
+          <a href="/shop?<%= qs({ band: '', page: 1 }) %>" class="<%= !query.band ? 'on' : '' %>">Any price</a>
+          <% bands.forEach(function(b){ %>
+            <a href="/shop?<%= qs({ band: b[0], page: 1 }) %>" class="<%= query.band === b[0] ? 'on' : '' %>"><%= b[1] %></a>
+          <% }) %>
+        </div>
+      </details>
+
+      <details class="fgroup">
+        <summary>Colour<span class="fg-val"><%= query.color || 'Any' %></span></summary>
+        <div class="fg-body">
+          <a href="/shop?<%= qs({ color: '', page: 1 }) %>" class="<%= !query.color ? 'on' : '' %>">Any colour</a>
+          <% colors.forEach(function(col){ %>
+            <a href="/shop?<%= qs({ color: col, page: 1 }) %>" class="<%= query.color === col ? 'on' : '' %>"><%= col %></a>
+          <% }) %>
+        </div>
+      </details>
+
+      <% if (query.band || query.color || query.group || query.q || category) { %>
+        <a class="filters-clear" href="/shop">Clear all filters</a>
       <% } %>
+
+      <div class="filters-apply">
+        <button type="button" class="btn" id="filters-done">Show <%= total %> products</button>
+      </div>
     </aside>
 
     <div>
       <div class="shop-bar">
+        <button type="button" class="filters-toggle" id="filters-open" aria-controls="filters">Filters<% if (query.band || query.color || query.group) { %> <b>on</b><% } %></button>
         <span class="count"><%= total %> product<%= total === 1 ? '' : 's' %><%= query.q ? ' for “' + query.q + '”' : '' %></span>
         <form class="sort-form" method="get" action="<%= category ? '/category/' + category.slug : '/shop' %>">
           <% Object.keys(query).forEach(function(k){ if (k !== 'sort' && k !== 'page') { %><input type="hidden" name="<%= k %>" value="<%= query[k] %>"><% } }) %>
-          <select name="sort" onchange="this.form.submit()" aria-label="Sort products">
+          <select name="sort" aria-label="Sort products">
             <option value="featured" <%= query.sort === 'featured' || !query.sort ? 'selected' : '' %>>Sort: featured</option>
             <option value="price-asc" <%= query.sort === 'price-asc' ? 'selected' : '' %>>Price, low to high</option>
             <option value="price-desc" <%= query.sort === 'price-desc' ? 'selected' : '' %>>Price, high to low</option>

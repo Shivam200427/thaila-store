@@ -1,6 +1,6 @@
 <% if (saved) { %><div class="ok-banner">Settings saved.</div><% } %>
 <div class="form-grid">
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Store settings</h2></div>
     <div class="panel-body">
       <form method="post" action="/admin/settings">
@@ -24,7 +24,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-fold>
     <div class="panel-head"><h2>Payment gateway</h2></div>
     <div class="panel-body">
       <div class="stat-row"><span>Provider</span><b>Razorpay</b></div>
