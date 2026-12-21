@@ -296,7 +296,7 @@ const PRODUCTS = [
     subtitle: 'Hand-stitched satchel with a shoulder strap',
     price: 3499, mrp: 4799, stock: 8, badge: null, rating: 4.8, reviews: 47, featured: 0,
     colors: ['Brown', 'Grey'],
-    description: 'The front panel is stitched by hand in the kantha style, so no two are identical. Under it is a structured satchel that holds a small laptop and a folder. Made in a workshop in Kanpur that has been doing this since the eighties.',
+    description: 'The front panel is stitched by hand in the kantha style, so no two are identical. Under it is a structured satchel that holds a small laptop and a folder. Made in a partner workshop in Indirapuram that has been doing this since the eighties.',
     specs: [['Material', 'Vegetable-tanned leather'], ['Dimensions', '30 × 24 × 11 cm'], ['Lining', 'Handloom cotton'], ['Closure', 'Buckle flap'], ['Strap', 'Detachable, adjustable'], ['Warranty', '1 year on hardware and stitching']],
     images: [35, 30, 39, 36],
   },
@@ -657,7 +657,7 @@ function seed(db) {
       insertItem.run(oid, it.id, it.name, it.colors && it.colors[0] ? it.colors[0] : null, it.price, it.qty, it.price * it.qty, P(it.images[0]));
     }
     insertEvent.run(oid, 'placed', 'Order placed', 'storefront', created);
-    if (['processing', 'shipped', 'delivered', 'returned'].includes(status)) insertEvent.run(oid, 'processing', 'Packed at Kanpur warehouse', 'ops', created);
+    if (['processing', 'shipped', 'delivered', 'returned'].includes(status)) insertEvent.run(oid, 'processing', 'Packed at Indirapuram warehouse', 'ops', created);
     if (['shipped', 'delivered', 'returned'].includes(status)) insertEvent.run(oid, 'shipped', 'Handed to Delhivery', 'ops', created);
     if (['delivered', 'returned'].includes(status)) insertEvent.run(oid, 'delivered', 'Delivered', 'system', created);
     if (status === 'returned') insertEvent.run(oid, 'returned', 'Return received at warehouse', 'ops', created);
@@ -667,7 +667,7 @@ function seed(db) {
   const settings = db.prepare('INSERT INTO settings (key,value) VALUES (?,?)');
   settings.run('store_name', 'Thaila');
   settings.run('support_email', 'help@thaila.in');
-  settings.run('support_phone', '+91 512 400 1188');
+  settings.run('support_phone', '+91 120 400 1188');
   settings.run('free_shipping_threshold', '1499');
   settings.run('shipping_fee', '79');
   settings.run('razorpay_mode', 'test');

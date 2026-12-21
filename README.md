@@ -1,6 +1,6 @@
 # Thaila — bags, purses and dabbas
 
-A storefront and super-admin portal for a small Kanpur bag brand: 48 products across
+A storefront and super-admin portal for a small Indirapuram (Ghaziabad) bag brand: 48 products across
 eight categories, a Razorpay test-mode checkout, and an operations portal with order
 management and analytics.
 

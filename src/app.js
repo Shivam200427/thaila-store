@@ -149,7 +149,7 @@ app.use((req, res, next) => {
   res.locals.user = data.userId ? db.prepare('SELECT id,email,name,phone FROM users WHERE id=?').get(data.userId) : null;
   res.locals.path = req.path;
   res.locals.query = req.query;
-  res.locals.store = { name: 'Thaila', phone: '+91 512 400 1188', email: 'help@thaila.in' };
+  res.locals.store = { name: 'Thaila', phone: '+91 120 400 1188', email: 'help@thaila.in' };
   res.cookie('thl_sid', `${req.sid}.${sign(req.sid)}`);
   next();
 });

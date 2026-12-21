@@ -45,7 +45,7 @@ module.exports = function mount(app, ctx) {
     const desk = q.products("AND c.slug IN ('tiffins','water-bottles')").slice(0, 4);
     const reviews = db.prepare(`SELECT r.*, p.name AS product_name, p.slug AS product_slug FROM reviews r
       JOIN products p ON p.id=r.product_id WHERE r.rating>=4 ORDER BY r.id DESC LIMIT 3`).all();
-    page(res, 'pages/home', { title: 'Thaila — bags, purses and dabbas made in Kanpur', cats, featured, newest, bestsellers, desk, reviews });
+    page(res, 'pages/home', { title: 'Thaila — bags, purses and dabbas made in Indirapuram', cats, featured, newest, bestsellers, desk, reviews });
   });
 
   /* --------------------------------- shop -------------------------------- */
@@ -96,7 +96,7 @@ module.exports = function mount(app, ctx) {
       cats: q.categories(),
       ...data,
       heading: data.category ? data.category.name : 'Everything we make',
-      blurb: data.category ? data.category.blurb : 'Eight categories, forty-eight products, all made in our Kanpur workshop or by the two units we work with.',
+      blurb: data.category ? data.category.blurb : 'Eight categories, forty-eight products, all made in our Indirapuram workshop or by the two units we work with.',
     });
   });
 
