@@ -181,17 +181,21 @@
     return true; // bank and wallet tiles always carry a selection
   }
 
+  // The card is checked in this browser and never leaves it. The server is
+  // given a token plus the brand and the last four, nothing it could store.
+  function cardToken() {
+    var bytes = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+    return 'tok_' + out;
+  }
+
   function instrument() {
     if (state.method === 'upi') return { vpa: String(vpa.value || '').trim() };
     if (state.method === 'card') {
-      return {
-        card: {
-          number: digits(cardNumber.value),
-          expiry: cardExpiry.value,
-          cvv: cardCvv.value,
-          name: String(cardName.value || '').trim()
-        }
-      };
+      var num = digits(cardNumber.value);
+      return { card: { brand: cardBrand(num) || 'Card', last4: num.slice(-4), token: cardToken() } };
     }
     if (state.method === 'netbanking') return { bank: state.bank };
     return { wallet: state.wallet };

@@ -71,34 +71,23 @@ function createPayment({ orderId, amount, method, status }) {
   };
 }
 
-/* Card and UPI checks the gateway runs before it ever reaches the bank. */
-function luhn(num) {
-  const d = String(num || '').replace(/\D/g, '');
-  if (d.length < 13 || d.length > 19) return false;
-  let sum = 0;
-  let alt = false;
-  for (let i = d.length - 1; i >= 0; i--) {
-    let x = parseInt(d.charAt(i), 10);
-    if (alt) { x *= 2; if (x > 9) x -= 9; }
-    sum += x;
-    alt = !alt;
-  }
-  return sum % 10 === 0;
-}
-
+/* What the gateway checks before an attempt reaches the bank. A card number is
+   never accepted here: the browser validates the card and sends a token, the
+   brand and the last four. A request that carries a number is refused. */
 function validateInstrument(method, instrument) {
   const inst = instrument || {};
-  if (method === 'card' && inst.card) {
-    const number = String(inst.card.number || '');
-    if (!luhn(number)) return { ok: false, code: 'invalid_card', reason: 'That card number is not valid.' };
-    const m = /^(\d{2})\s*\/\s*(\d{2})$/.exec(String(inst.card.expiry || '').trim());
-    if (!m) return { ok: false, code: 'expired_card', reason: 'The expiry date is not valid.' };
-    const month = parseInt(m[1], 10);
-    const year = 2000 + parseInt(m[2], 10);
-    if (month < 1 || month > 12) return { ok: false, code: 'expired_card', reason: 'The expiry date is not valid.' };
-    if (new Date(year, month, 1).getTime() <= Date.now()) return { ok: false, code: 'expired_card', reason: 'That card has expired.' };
-    if (!/^\d{3}$/.test(String(inst.card.cvv || ''))) return { ok: false, code: 'invalid_cvv', reason: 'The CVV must be the 3 digits on the back of the card.' };
-    if (!String(inst.card.name || '').trim()) return { ok: false, code: 'invalid_card', reason: 'The name on the card is missing.' };
+  if (method === 'card') {
+    const card = inst.card || {};
+    if (card.number) {
+      return { ok: false, code: 'pan_not_accepted', reason: 'This checkout does not accept card numbers. Card details are validated in the browser.' };
+    }
+    if (!/^\d{4}$/.test(String(card.last4 || ''))) {
+      return { ok: false, code: 'invalid_card', reason: 'The card details were incomplete. Enter the card again.' };
+    }
+    if (!/^tok_[A-Za-z0-9]{8,64}$/.test(String(card.token || ''))) {
+      return { ok: false, code: 'invalid_card', reason: 'The card token was missing. Enter the card again.' };
+    }
+    return { ok: true };
   }
   if (method === 'upi' && inst.vpa && !/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(String(inst.vpa).trim())) {
     return { ok: false, code: 'invalid_upi', reason: 'That UPI ID is not valid.' };

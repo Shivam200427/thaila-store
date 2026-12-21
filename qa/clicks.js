@@ -78,6 +78,12 @@ async function main() {
   const consoleErrors = [];
   page.on('pageerror', (e) => consoleErrors.push(String(e.message).slice(0, 160)));
 
+  // every payment request the page makes, so we can inspect what actually went out
+  const payRequests = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && /\/api\/payment\//.test(r.url())) payRequests.push(r.postData() || '');
+  });
+
   console.log(`# ${BASE} at ${W}x${H}\n`);
 
   /* ------------------------------- header -------------------------------- */
@@ -334,6 +340,17 @@ async function main() {
     assert(/\/order\//.test(page.url()), 'continue did not reach the order, url is ' + page.url());
     const body = await text();
     assert(/paid/i.test(body), 'the order page does not read as paid');
+  });
+
+  await check('the card number never leaves the page', async () => {
+    const bodies = payRequests.join('\n');
+    assert(payRequests.length >= 3, 'expected the three payment calls, saw ' + payRequests.length);
+    assert(!bodies.includes('1111111111111117'), 'the full card number was sent to the server');
+    assert(!/\d{13,19}/.test(bodies), 'a long digit run (a card number) was sent to the server');
+    assert(!/"cvv"/i.test(bodies), 'a CVV was sent to the server');
+    assert(!/"expiry"/i.test(bodies), 'an expiry was sent to the server');
+    assert(/"last4":"1117"/.test(bodies), 'the last four were not sent: ' + bodies.slice(0, 300));
+    assert(/"token":"tok_/.test(bodies), 'no card token was sent');
   });
 
   await check('a declined payment reads like a decline and can be retried', async () => {

@@ -716,7 +716,7 @@ function defineSuites(ctx) {
     includes(after.text, 'paid');
   });
 
-  test('regression', 'RG-16', 'The gateway rejects a bad card, an expired card and a bad CVV before the bank', async () => {
+  test('regression', 'RG-16', 'The gateway takes a tokenised card and refuses a raw card number', async () => {
     const c = makeClient();
     await addToCart(c, 'bachpan-18l-school-bag', 1);
     const { number } = await createOrder(c);
@@ -728,18 +728,23 @@ function defineSuites(ctx) {
       json: { orderNumber: number, method: 'card', outcome: 'success', instrument },
       headers: { 'x-csrf-token': token },
     });
-    const badNumber = await attempt({ card: { number: '1111111111111112', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
-    status(badNumber, 400, 'luhn failure');
-    eq(badNumber.json.error, 'invalid_card');
-    const expired = await attempt({ card: { number: '1111111111111117', expiry: '01/20', cvv: '123', name: 'QA Buyer' } });
-    status(expired, 400, 'expired card');
-    eq(expired.json.error, 'expired_card');
-    const badCvv = await attempt({ card: { number: '1111111111111117', expiry: '12/30', cvv: '12', name: 'QA Buyer' } });
-    status(badCvv, 400, 'short cvv');
-    eq(badCvv.json.error, 'invalid_cvv');
-    const good = await attempt({ card: { number: '1111111111111117', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
-    status(good, 200, 'valid card');
-    assert(good.json.ok === true, 'a valid card is accepted');
+
+    // the browser validates the card; a number sent to the server is refused outright
+    const rawPan = await attempt({ card: { number: '1111111111111117', expiry: '12/30', cvv: '123', name: 'QA Buyer' } });
+    status(rawPan, 400, 'raw card number');
+    eq(rawPan.json.error, 'pan_not_accepted');
+
+    // incomplete tokenised payloads are refused too
+    const noToken = await attempt({ card: { brand: 'Visa', last4: '1117' } });
+    status(noToken, 400, 'missing token');
+    eq(noToken.json.error, 'invalid_card');
+    const badLast4 = await attempt({ card: { brand: 'Visa', last4: '11', token: 'tok_abcdef1234567890' } });
+    status(badLast4, 400, 'short last four');
+    eq(badLast4.json.error, 'invalid_card');
+
+    const good = await attempt({ card: { brand: 'Visa', last4: '1117', token: 'tok_abcdef1234567890' } });
+    status(good, 200, 'tokenised card');
+    assert(good.json.ok === true, 'a tokenised card is accepted');
   });
 
   test('regression', 'RG-17', 'A decline carries a reason the buyer can read, and the order can be paid after', async () => {
@@ -766,7 +771,7 @@ function defineSuites(ctx) {
     includes(after.text, 'paid');
   });
 
-  test('regression', 'RG-18', 'A card number typed at checkout leaves no trace in the database, the session or the logs', async () => {
+  test('regression', 'RG-18', 'No card number reaches the server, and one forced at it leaves no trace', async () => {
     const c = makeClient();
     await addToCart(c, 'bachpan-18l-school-bag', 1);
     const { number } = await createOrder(c);
@@ -774,13 +779,25 @@ function defineSuites(ctx) {
     const token = c.csrfFrom(page.text);
     const CARD = '1111111111111117';
     const SPACED = '1111 1111 1111 1117';
-    const CVV = '737';
     await c.post('/api/payment/order', { json: { orderNumber: number }, headers: { 'x-csrf-token': token } });
+
+    // what the browser actually sends: brand, last four, token
     const attempt = await c.post('/api/payment/attempt', {
-      json: { orderNumber: number, method: 'card', outcome: 'success', instrument: { card: { number: CARD, expiry: '12/30', cvv: CVV, name: 'QA Buyer' } } },
+      json: { orderNumber: number, method: 'card', outcome: 'success', instrument: { card: { brand: 'Card', last4: '1117', token: 'tok_0123456789abcdef' } } },
       headers: { 'x-csrf-token': token },
     });
-    status(attempt, 200, 'the gateway accepted the card');
+    status(attempt, 200, 'the tokenised attempt is accepted');
+    const sent = JSON.stringify(attempt.json);
+    assert(!sent.includes(CARD), 'the response echoes a card number');
+
+    // a client that ignores the contract and posts a number is refused
+    const refused = await c.post('/api/payment/attempt', {
+      json: { orderNumber: number, method: 'card', outcome: 'success', instrument: { card: { number: CARD, expiry: '12/30', cvv: '737', name: 'QA Buyer' } } },
+      headers: { 'x-csrf-token': token },
+    });
+    status(refused, 400, 'a raw card number is refused');
+    eq(refused.json.error, 'pan_not_accepted');
+
     const verify = await c.post('/api/payment/verify', {
       json: {
         razorpay_order_id: attempt.json.razorpay_order_id,
@@ -808,7 +825,7 @@ function defineSuites(ctx) {
       assert(!hay.includes(SPACED), 'spaced card number found in ' + f);
     }
 
-    // nothing was written to the server output either
+    // nothing reached the server output either
     const log = serverLog.join('');
     assert(!log.includes(CARD), 'card number found in the server log');
 
