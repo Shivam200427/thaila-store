@@ -1,0 +1,157 @@
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Est. 2016 · Kanpur, Uttar Pradesh</span>
+    <h1>Bags for the<br><em>8:40 local</em><br>and everything after.</h1>
+    <p>Backpacks, purses, wallets and lunch boxes, cut and stitched in one workshop on Latouche Road. We sell direct, so a 24-litre bag costs ₹2,699 instead of ₹4,000.</p>
+    <div class="hero-actions">
+      <a class="btn" href="/shop?group=backpacks">Shop backpacks</a>
+      <a class="link-arrow" href="/shop">All 48 products →</a>
+    </div>
+    <div class="hero-meta">
+      <div><strong>48</strong> products in stock</div>
+      <div><strong>4.5</strong> average rating</div>
+      <div><strong>2 days</strong> to dispatch</div>
+    </div>
+  </div>
+  <figure class="hero-media">
+    <img src="<%= imgAt(8) %>.jpg" alt="Two people walking with backpacks on a park path" width="1200" height="800">
+    <figcaption>Autumn drop · Kanpur</figcaption>
+  </figure>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">01 — Shop by need</span>
+        <h2 style="margin-top:10px">Eight categories. No filler.</h2>
+      </div>
+      <a class="link-arrow" href="/shop">See everything →</a>
+    </div>
+    <div class="cat-grid">
+      <a class="cat-tile big" href="/category/office-backpacks">
+        <img src="<%= imgAt(15) %>.jpg" alt="Office backpacks">
+        <span>Office backpacks <i>6</i></span>
+      </a>
+      <a class="cat-tile" href="/category/school-backpacks">
+        <img src="<%= imgAt(14) %>.jpg" alt="School backpacks">
+        <span>School <i>6</i></span>
+      </a>
+      <a class="cat-tile" href="/category/laptop-backpacks">
+        <img src="<%= imgAt(25) %>.jpg" alt="Laptop backpacks">
+        <span>Laptop <i>6</i></span>
+      </a>
+      <a class="cat-tile" href="/category/student-backpacks">
+        <img src="<%= imgAt(10) %>.jpg" alt="Student backpacks">
+        <span>College <i>6</i></span>
+      </a>
+      <a class="cat-tile" href="/shop?group=purses">
+        <img src="<%= imgAt(43) %>.jpg" alt="Purses">
+        <span>Purses &amp; wallets <i>12</i></span>
+      </a>
+      <a class="cat-tile" href="/category/tiffins">
+        <img src="<%= imgAt(111) %>.jpg" alt="Tiffins">
+        <span>Tiffins <i>6</i></span>
+      </a>
+      <a class="cat-tile" href="/category/water-bottles">
+        <img src="<%= imgAt(46) %>.jpg" alt="Water bottles">
+        <span>Bottles <i>6</i></span>
+      </a>
+      <a class="cat-tile text" href="/shop">
+        <span class="mono" style="color:var(--ink-3)">In stock today</span>
+        <span class="big">Everything we make, in one list</span>
+        <span class="go">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">02 — Just added</span>
+        <h2 style="margin-top:10px">New this week</h2>
+      </div>
+      <a class="link-arrow" href="/shop?sort=newest">All new →</a>
+    </div>
+    <div class="grid-4">
+      <% newest.forEach(function(p){ %><%- include('../partials/product-card', { p: p }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="editorial">
+  <div class="wrap">
+    <div class="editorial-img">
+      <img src="<%= imgAt(35) %>.jpg" alt="Leather satchel on concrete">
+    </div>
+    <div>
+      <span class="eyebrow" style="color:#a49b89">03 — The workshop</span>
+      <h2 style="margin-top:14px">One unit, sixty-two people, no middleman.</h2>
+      <p>Latouche Road has been a leather market since the 1880s. We started there in 2016 with four sewing machines and a hand-cutter. Everything we sell is made in that building or by two units we have worked with for six years, which is why the stitching is the same on a ₹599 card holder as on a ₹3,499 satchel.</p>
+      <p>Buying direct cuts out the distributor and the marketplace commission. That is the whole explanation for our prices.</p>
+      <a class="link-arrow" href="/about" style="margin-top:10px">Read about Thaila →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">04 — Most bought</span>
+        <h2 style="margin-top:10px">What people actually order</h2>
+      </div>
+      <a class="link-arrow" href="/shop?sort=rating">Top rated →</a>
+    </div>
+    <div class="grid-4">
+      <% bestsellers.forEach(function(p){ %><%- include('../partials/product-card', { p: p }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">05 — Desk and dabba</span>
+        <h2 style="margin-top:10px">Lunch that stays where you put it</h2>
+        <p>Steel and glass tiffins with replaceable gaskets, and bottles that fit the side pocket of a school bag. Tested with dal, which is the only test that counts.</p>
+      </div>
+      <a class="link-arrow" href="/category/tiffins">Tiffins →</a>
+    </div>
+    <div class="grid-4">
+      <% desk.forEach(function(p){ %><%- include('../partials/product-card', { p: p }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">06 — In their words</span>
+        <h2 style="margin-top:10px">Reviews we did not ask for</h2>
+      </div>
+    </div>
+    <div class="quote-grid">
+      <% reviews.forEach(function(r){ %>
+        <blockquote class="quote">
+          <div class="stars"><%= '★★★★★'.slice(0, r.rating) %></div>
+          <p>“<%= r.body %>”</p>
+          <footer><%= r.name %> · <%= r.product_name %></footer>
+        </blockquote>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="trust">
+    <div><strong>Free delivery over ₹1,499</strong><span>₹79 below that, anywhere in India.</span></div>
+    <div><strong>7-day returns</strong><span>Unused, tags on, pickup from your door.</span></div>
+    <div><strong>GST invoice</strong><span>Every order, in the box and by email.</span></div>
+    <div><strong>1-year repair</strong><span>Zips and stitching, free, at the workshop.</span></div>
+  </div>
+</div>

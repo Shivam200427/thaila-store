@@ -1,0 +1,23 @@
+const puppeteer = require('puppeteer-core');
+(async () => {
+  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+  const p = await b.newPage();
+  await p.goto('http://localhost:4173/product/bhandar-24l-office-backpack', { waitUntil: 'networkidle0' });
+  await p.evaluate(() => document.getElementById('add-form').submit());
+  await p.waitForNavigation({ waitUntil: 'networkidle0' });
+  await p.goto('http://localhost:4173/checkout', { waitUntil: 'networkidle0' });
+  const fields = await p.$$eval('form[action="/checkout"] input, form[action="/checkout"] textarea', els => els.map(e => e.name + '=' + e.value));
+  console.log('fields', fields);
+  await p.type('[name=name]', 'Shivam Jain');
+  await p.type('[name=phone]', '8260973845');
+  await p.type('[name=email]', 'demo@thaila.in');
+  await p.type('[name=line1]', 'B-42, Sector 62');
+  await p.type('[name=city]', 'Noida');
+  await p.type('[name=state]', 'Uttar Pradesh');
+  await p.type('[name=pincode]', '201309');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluate(() => document.querySelector('form[action="/checkout"]').submit())]);
+  console.log('url', p.url());
+  const err = await p.evaluate(() => { const e = document.querySelector('.form-errors'); return e ? e.innerText : 'none'; });
+  console.log('errors:', err);
+  await b.close();
+})();

@@ -1,0 +1,12 @@
+<div class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">Saved</span>
+    <h1 style="margin-top:12px">Saved items</h1>
+    <p>Things you looked at twice.</p>
+  </div>
+  <% if (!items.length) { %>
+    <div class="empty"><p>Nothing saved yet.</p><a class="link-arrow" href="/shop">Browse the shop →</a></div>
+  <% } else { %>
+    <div class="grid-4" style="padding:26px 0 70px"><% items.forEach(function(p){ %><%- include('../partials/product-card', { p: p }) %><% }) %></div>
+  <% } %>
+</div>

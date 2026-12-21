@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: thaila-store
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: node --experimental-sqlite src/app.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: NODE_NO_WARNINGS
+        value: "1"
+      - key: APP_SECRET
+        generateValue: true
+      - key: DB_FILE
+        value: /opt/render/project/src/data/thaila.db

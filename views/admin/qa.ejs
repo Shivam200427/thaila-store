@@ -1,0 +1,29 @@
+<% if (!results) { %>
+  <div class="panel"><div class="panel-body">
+    <p style="color:var(--ink-3)">No test run recorded yet. Run <code>npm run test</code> and the results appear here.</p>
+  </div></div>
+<% } else { %>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Cases</div><div class="value"><%= results.total %></div><div class="delta"><%= results.suites.length %> suites</div></div>
+    <div class="kpi"><div class="label">Passed</div><div class="value" style="color:var(--ok)"><%= results.passed %></div><div class="delta"><%= Math.round(results.passed / results.total * 100) %>% of cases</div></div>
+    <div class="kpi"><div class="label">Failed</div><div class="value" style="color:<%= results.failed ? 'var(--bad)' : 'var(--ink)' %>"><%= results.failed %></div><div class="delta">blocking</div></div>
+    <div class="kpi"><div class="label">Duration</div><div class="value"><%= (results.durationMs / 1000).toFixed(1) %>s</div><div class="delta"><%= results.finishedAt %></div></div>
+  </div>
+
+  <% results.suites.forEach(function(s){ %>
+    <div class="qa-suite">
+      <header>
+        <strong><%= s.name %></strong>
+        <span class="pill <%= s.failed ? 'failed' : 'paid' %>"><%= s.failed ? s.failed + ' failed' : 'all passed' %></span>
+        <span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)"><%= s.passed %>/<%= s.cases.length %></span>
+      </header>
+      <% s.cases.forEach(function(c){ %>
+        <div class="qa-case">
+          <span class="id"><%= c.id %></span>
+          <span><%= c.title %><% if (c.note) { %><div class="note"><%= c.note %></div><% } %></div></span>
+          <span class="res <%= c.status %>"><%= c.status %></span>
+        </div>
+      <% }) %>
+    </div>
+  <% }) %>
+<% } %>

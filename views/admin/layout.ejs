@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="side">
+    <div class="brand">Thaila<small>Super admin</small></div>
+    <nav>
+      <a href="/admin" class="<%= active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
+      <a href="/admin/orders" class="<%= active === 'orders' ? 'on' : '' %>">Orders</a>
+      <a href="/admin/products" class="<%= active === 'products' ? 'on' : '' %>">Products</a>
+      <a href="/admin/customers" class="<%= active === 'customers' ? 'on' : '' %>">Customers</a>
+      <a href="/admin/analytics" class="<%= active === 'analytics' ? 'on' : '' %>">Analytics</a>
+      <a href="/admin/coupons" class="<%= active === 'coupons' ? 'on' : '' %>">Coupons</a>
+      <a href="/admin/qa" class="<%= active === 'qa' ? 'on' : '' %>">Test runs</a>
+      <a href="/admin/settings" class="<%= active === 'settings' ? 'on' : '' %>">Settings</a>
+    </nav>
+    <div class="foot">
+      <a href="/" target="_blank">View storefront →</a>
+      <form method="post" action="/admin/logout" style="margin-top:10px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" style="background:none;border:0;color:#c8c1b3;padding:0;cursor:pointer;font-size:12px">Sign out</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <h1><%= title.split(' — ')[0] %></h1>
+      <form class="search" action="/admin/orders" method="get"><input type="search" name="q" placeholder="Order number, name, email"></form>
+      <div class="who">
+        <span class="avatar"><%= admin ? admin.name.slice(0,1) : 'T' %></span>
+        <span><%= admin ? admin.name : '' %><br><span style="color:var(--ink-3);font-size:11px"><%= admin ? admin.role : '' %></span></span>
+      </div>
+    </div>
+    <div class="content"><%- body %></div>
+  </div>
+</div>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

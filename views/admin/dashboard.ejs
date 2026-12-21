@@ -1,0 +1,80 @@
+<div class="kpis">
+  <div class="kpi">
+    <div class="label">Revenue (paid)</div>
+    <div class="value"><%= money(m.revenue) %></div>
+    <div class="delta up"><%= m.paidCount %> paid orders</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Orders</div>
+    <div class="value"><%= m.orders %></div>
+    <div class="delta"><%= m.pending %> awaiting dispatch</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Average order value</div>
+    <div class="value"><%= money(m.aov) %></div>
+    <div class="delta">across paid orders</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Customers</div>
+    <div class="value"><%= m.customers %></div>
+    <div class="delta"><%= m.lowStock %> products low on stock</div>
+  </div>
+</div>
+
+<div class="cols">
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Revenue, last 14 days</h2><span class="sub">Paid orders only</span></div>
+      <div class="panel-body"><%- barChart(m.last14) %></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Recent orders</h2><a href="/admin/orders" style="font-size:12.5px">All orders →</a></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Status</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            <% m.recent.forEach(function(o){ %>
+              <tr>
+                <td><a href="/admin/orders/<%= o.id %>" style="font-family:var(--mono);font-size:12px"><%= o.number %></a></td>
+                <td><%= o.name %><div style="color:var(--ink-3);font-size:11.5px"><%= o.email %></div></td>
+                <td><%= o.city %></td>
+                <td><span class="pill <%= o.status %>"><%= o.status %></span></td>
+                <td class="num"><%= money(o.total) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Orders by status</h2></div>
+      <div class="panel-body">
+        <% m.byStatus.forEach(function(s){ %>
+          <div class="stat-row"><span><span class="pill <%= s.status %>"><%= s.status %></span></span><b><%= s.c %></b></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Top sellers</h2><span class="sub">by revenue</span></div>
+      <div class="panel-body">
+        <% m.topProducts.forEach(function(p){ %>
+          <div class="stat-row"><span><%= p.name %><div style="color:var(--ink-3);font-size:11.5px"><%= p.units %> units</div></span><b><%= money(p.revenue) %></b></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Low stock</h2><a href="/admin/products" style="font-size:12.5px">Manage →</a></div>
+      <div class="panel-body">
+        <% lowStockList.forEach(function(p){ %>
+          <div class="stat-row"><span><%= p.name %></span><b style="color:<%= p.stock < 10 ? 'var(--bad)' : 'var(--warn)' %>"><%= p.stock %> left</b></div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>

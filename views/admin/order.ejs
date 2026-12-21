@@ -1,0 +1,108 @@
+<% if (saved) { %><div class="ok-banner">Order updated.</div><% } %>
+<div class="cols">
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Order <%= order.number %></h2>
+        <span class="pill <%= order.status %>"><%= order.status %></span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Variant</th><th class="num">Unit</th><th class="num">Qty</th><th class="num">Line</th></tr></thead>
+          <tbody>
+            <% items.forEach(function(it){ %>
+              <tr>
+                <td><div style="display:flex;gap:10px;align-items:center"><img class="thumb" src="<%= it.image %>-800.jpg" alt=""><span><%= it.name %></span></div></td>
+                <td style="color:var(--ink-3)"><%= it.variant || '—' %></td>
+                <td class="num"><%= money(it.unit_price) %></td>
+                <td class="num"><%= it.qty %></td>
+                <td class="num"><%= money(it.line_total) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-body">
+        <div class="stat-row"><span>Subtotal</span><b><%= money(order.subtotal) %></b></div>
+        <% if (order.discount) { %><div class="stat-row"><span>Discount <%= order.coupon_code || '' %></span><b>−<%= money(order.discount) %></b></div><% } %>
+        <div class="stat-row"><span>Shipping</span><b><%= order.shipping ? money(order.shipping) : 'Free' %></b></div>
+        <div class="stat-row"><span><strong>Total</strong></span><b><strong><%= money(order.total) %></strong></b></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Timeline</h2></div>
+      <div class="panel-body">
+        <% events.forEach(function(e){ %>
+          <div class="stat-row"><span><span class="pill <%= e.status %>"><%= e.status %></span> <span style="color:var(--ink-3);font-size:12.5px"><%= e.note || '' %></span></span><b style="font-size:11.5px;color:var(--ink-3)"><%= fmtDateTime(e.at) %></b></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Payments</h2></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Provider order</th><th>Payment id</th><th>Method</th><th>Status</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+            <% if (!payments.length) { %><tr><td colspan="5" style="color:var(--ink-3)">No payment attempt yet.</td></tr><% } %>
+            <% payments.forEach(function(p){ %>
+              <tr>
+                <td style="font-family:var(--mono);font-size:11.5px"><%= p.provider_order_id %></td>
+                <td style="font-family:var(--mono);font-size:11.5px"><%= p.provider_payment_id || '—' %></td>
+                <td><%= p.method || '—' %></td>
+                <td><span class="pill <%= p.status === 'captured' ? 'paid' : (p.status === 'failed' ? 'failed' : 'pending') %>"><%= p.status %></span></td>
+                <td class="num"><%= money(p.amount) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Update status</h2></div>
+      <div class="panel-body">
+        <form method="post" action="/admin/orders/<%= order.id %>/status">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field"><label>New status</label>
+            <select name="status">
+              <% ['pending','processing','packed','shipped','delivered','cancelled','returned','on_hold'].forEach(function(s){ %>
+                <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field"><label>Note (optional)</label><input type="text" name="note" maxlength="240" placeholder="Handed to Delhivery, AWB 1234"></div>
+          <button class="btn" type="submit">Save status</button>
+        </form>
+        <% if (order.payment_status === 'paid') { %>
+          <form method="post" action="/admin/orders/<%= order.id %>/refund" style="margin-top:12px" onsubmit="return confirm('Refund the full amount?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn danger" type="submit">Refund <%= money(order.total) %></button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Customer</h2></div>
+      <div class="panel-body">
+        <div class="stat-row"><span>Name</span><b><%= order.name %></b></div>
+        <div class="stat-row"><span>Email</span><b><%= order.email %></b></div>
+        <div class="stat-row"><span>Phone</span><b><%= order.phone %></b></div>
+        <% if (customer) { %><div class="stat-row"><span>Account</span><b>#<%= customer.id %></b></div><% } %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Shipping address</h2></div>
+      <div class="panel-body" style="font-size:13.5px;line-height:1.6">
+        <%= order.name %><br><%= order.line1 %><% if (order.line2) { %><br><%= order.line2 %><% } %><br>
+        <%= order.city %>, <%= order.state %> <%= order.pincode %><br><%= order.phone %>
+        <% if (order.notes) { %><div style="margin-top:10px;color:var(--ink-3)">Note: <%= order.notes %></div><% } %>
+      </div>
+    </div>
+  </div>
+</div>

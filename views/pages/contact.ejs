@@ -1,0 +1,29 @@
+<div class="wrap">
+  <div class="page-head"><span class="eyebrow">Contact</span><h1 style="margin-top:12px">Write to us</h1><p>We answer within one working day, usually faster. For order problems, include the order number.</p></div>
+  <div class="two-col" style="padding:26px 0 70px">
+    <form method="post" action="/contact">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (sent) { %><div class="notice ok">Thanks — we have your message and will reply to the email you gave.</div><% } %>
+      <% if (error) { %><div class="notice err"><%= error %></div><% } %>
+      <div class="field"><label>Name</label><input type="text" name="name" required maxlength="70"></div>
+      <div class="field"><label>Email</label><input type="email" name="email" required maxlength="120"></div>
+      <div class="field"><label>Message</label><textarea name="message" rows="6" required maxlength="1200"></textarea></div>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+    <div>
+      <div class="addr-card" style="margin-bottom:14px">
+        <strong>Workshop and shop</strong><br>
+        112/4 Latouche Road<br>Kanpur, Uttar Pradesh 208001<br>
+        Monday to Saturday, 10am – 7pm
+      </div>
+      <div class="addr-card" style="margin-bottom:14px">
+        <strong>Email</strong><br>help@thaila.in<br><br>
+        <strong>Phone</strong><br>+91 512 400 1188
+      </div>
+      <div class="addr-card">
+        <strong>Returns</strong><br>
+        Mark the parcel "Return" and send it to the workshop address. Keep the courier receipt until the refund lands.
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">Account</span>
+    <h1 style="margin-top:12px">Your orders</h1>
+  </div>
+  <div class="account-layout">
+    <nav class="side-nav">
+      <a href="/account">Overview</a>
+      <a href="/account/orders" class="on">Orders (<%= orders.length %>)</a>
+      <a href="/wishlist">Saved items</a>
+    </nav>
+    <div>
+      <% if (!orders.length) { %>
+        <div class="empty"><p>No orders yet.</p><a class="btn" href="/shop">Shop all</a></div>
+      <% } else { %>
+        <% orders.forEach(function(o){ %>
+          <div class="order-card" style="display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center">
+            <div>
+              <a href="/order/<%= o.number %>" style="font-weight:600;text-decoration:underline"><%= o.number %></a>
+              <div style="color:var(--ink-3);font-size:13px"><%= fmtDateTime(o.created_at) %> · <%= o.payment_method || 'unpaid' %></div>
+            </div>
+            <span class="status-pill <%= o.status %>"><%= o.status %></span>
+            <strong style="font-family:var(--mono)"><%= money(o.total) %></strong>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>

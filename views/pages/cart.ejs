@@ -1,0 +1,85 @@
+<div class="wrap">
+  <div class="page-head" style="border-bottom:0;padding-bottom:6px">
+    <span class="eyebrow">Step 1 of 3</span>
+    <h1 style="margin-top:12px">Your bag</h1>
+  </div>
+
+  <% if (query.added) { %><div class="notice ok">Added to your bag.</div><% } %>
+  <% if (query.coupon) { %><div class="notice ok">Coupon applied.</div><% } %>
+  <% if (query.coupon_error) { %><div class="notice err"><%= query.coupon_error %></div><% } %>
+
+  <% if (!cart.items.length) { %>
+    <div class="empty" style="padding:80px 0">
+      <p style="font-family:var(--serif);font-size:26px;color:var(--ink)">Your bag is empty.</p>
+      <p>Start with the backpacks, or the dabbas if it is nearly lunch.</p>
+      <a class="btn" href="/shop" style="margin-top:10px">Shop all products</a>
+    </div>
+  <% } else { %>
+  <div class="cart-layout">
+    <div>
+      <% cart.items.forEach(function(it){ %>
+        <div class="cart-row">
+          <img src="<%= it.image %>-800.jpg" alt="<%= it.name %>" width="96" height="120">
+          <div>
+            <a class="name" href="/product/<%= it.slug %>"><%= it.name %></a>
+            <% if (it.color) { %><div class="variant">Colour: <%= it.color %></div><% } %>
+            <div class="variant"><%= money(it.price) %> each</div>
+            <div class="cart-actions">
+              <form method="post" action="/cart/update" style="display:flex;gap:8px;align-items:center">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="productId" value="<%= it.productId %>">
+                <div class="qty" style="transform:scale(.9);transform-origin:left">
+                  <button type="submit" name="qty" value="<%= it.qty - 1 %>" aria-label="Decrease">−</button>
+                  <input type="number" value="<%= it.qty %>" readonly aria-label="Quantity">
+                  <button type="submit" name="qty" value="<%= it.qty + 1 %>" aria-label="Increase">+</button>
+                </div>
+              </form>
+              <form method="post" action="/cart/remove">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="productId" value="<%= it.productId %>">
+                <button type="submit">Remove</button>
+              </form>
+            </div>
+          </div>
+          <div class="line-price"><%= money(it.lineTotal) %></div>
+        </div>
+      <% }) %>
+      <div style="padding-top:18px"><a class="link-arrow" href="/shop">Continue shopping →</a></div>
+    </div>
+
+    <aside class="summary">
+      <h3>Summary</h3>
+      <div class="summary-row"><span>Subtotal (<%= cart.items.length %> item<%= cart.items.length > 1 ? 's' : '' %>)</span><span><%= money(cart.subtotal) %></span></div>
+      <% if (cart.discount) { %><div class="summary-row discount"><span>Coupon <%= cart.coupon ? cart.coupon.code : '' %></span><span>−<%= money(cart.discount) %></span></div><% } %>
+      <div class="summary-row"><span>Shipping</span><span><%= cart.shipping ? money(cart.shipping) : 'Free' %></span></div>
+      <div class="summary-row total"><span>Total</span><span><%= money(cart.total) %></span></div>
+      <p class="tax-note" style="margin-top:8px">Includes 18% GST of <%= money(Math.round(cart.total - cart.total / 1.18)) %>.</p>
+
+      <% if (cart.coupon) { %>
+        <form method="post" action="/cart/coupon/remove" style="margin-top:10px">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="link-arrow" type="submit" style="background:none;border:0;border-bottom:1px solid var(--ink);cursor:pointer;font-size:13px">Remove coupon</button>
+        </form>
+      <% } else { %>
+        <form class="coupon-form" method="post" action="/cart/coupon">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="text" name="code" placeholder="Coupon code" maxlength="24" aria-label="Coupon code">
+          <button class="btn small" type="submit">Apply</button>
+        </form>
+      <% } %>
+
+      <a class="btn block" href="/checkout" style="margin-top:16px">Checkout · <%= money(cart.total) %></a>
+      <p class="tax-note" style="text-align:center;margin-top:10px">Secure payment by Razorpay · UPI, cards, netbanking</p>
+    </aside>
+  </div>
+  <% } %>
+</div>
+
+<% if (recommended && recommended.length) { %>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><span class="section-num">Before you go</span><h2 style="margin-top:10px">Often bought together</h2></div></div>
+    <div class="grid-4"><% recommended.forEach(function(p){ %><%- include('../partials/product-card', { p: p }) %><% }) %></div>
+  </div>
+</section>
+<% } %>

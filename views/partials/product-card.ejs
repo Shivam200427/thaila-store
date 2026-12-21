@@ -1,0 +1,15 @@
+<a class="card" href="/product/<%= p.slug %>">
+  <div class="card-media">
+    <img src="<%= p.image %>-800.jpg" alt="<%= p.name %>" loading="lazy" width="800" height="1000">
+    <% if (p.badge) { %><span class="card-tag <%= p.badge === 'Bestseller' ? 'sale' : '' %>"><%= p.badge %></span><% } %>
+
+  </div>
+  <div class="card-body">
+    <span class="card-name"><%= p.name %></span>
+    <span class="card-sub"><%= p.subtitle %></span>
+    <span class="card-price">
+      <%= money(p.price) %>
+      <% if (p.mrp > p.price) { %><s><%= money(p.mrp) %></s><% } %>
+    </span>
+  </div>
+</a>

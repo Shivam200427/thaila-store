@@ -1,0 +1,19 @@
+{
+  "name": "thaila-store",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --experimental-sqlite src/app.js",
+    "seed": "node --experimental-sqlite -e \"require('./src/app')\"",
+    "test": "node --experimental-sqlite qa/run.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "puppeteer-core": "^23.11.1"
+  }
+}

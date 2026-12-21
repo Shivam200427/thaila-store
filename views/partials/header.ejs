@@ -1,0 +1,37 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">Thaila<small>Kanpur</small></a>
+    <nav class="nav" aria-label="Categories">
+      <a href="/shop" class="<%= path === '/shop' ? 'on' : '' %>">Shop all</a>
+      <a href="/shop?group=backpacks">Backpacks</a>
+      <a href="/shop?group=purses">Purses</a>
+      <a href="/category/mens-purses">Wallets</a>
+      <a href="/category/tiffins">Tiffins</a>
+      <a href="/category/water-bottles">Bottles</a>
+      <a href="/about">About</a>
+    </nav>
+    <div class="header-tools">
+      <form class="search-form" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="Search" aria-label="Search products" value="<%= query && query.q ? query.q : '' %>">
+      </form>
+      <% if (user) { %>
+        <a href="/account">Account</a>
+      <% } else { %>
+        <a href="/login">Sign in</a>
+      <% } %>
+      <a href="/wishlist" class="hide-sm">Saved</a>
+      <a href="/cart">Bag <span class="cart-count" id="cart-count"><%= cartCount %></span></a>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="/shop">Shop all</a>
+    <a href="/shop?group=backpacks">Backpacks</a>
+    <a href="/shop?group=purses">Purses</a>
+    <a href="/category/mens-purses">Wallets</a>
+    <a href="/category/tiffins">Tiffins</a>
+    <a href="/category/water-bottles">Bottles</a>
+    <a href="/about">About</a>
+    <a href="/track">Track an order</a>
+  </div>
+</header>

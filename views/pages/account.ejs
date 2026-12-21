@@ -1,0 +1,57 @@
+<div class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">Account</span>
+    <h1 style="margin-top:12px">Hello, <%= user.name.split(' ')[0] %></h1>
+    <p>Member since <%= fmtDate(user.created_at) %> · <%= user.email %></p>
+  </div>
+  <% if (query.saved) { %><div class="notice ok">Saved.</div><% } %>
+  <div class="account-layout">
+    <nav class="side-nav">
+      <a href="/account" class="on">Overview</a>
+      <a href="/account/orders">Orders (<%= orders.length %>)</a>
+      <a href="#addresses">Addresses</a>
+      <a href="/wishlist">Saved items (<%= wishlist.length %>)</a>
+      <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" style="background:none;border:0;padding:9px 0;font-size:14px;cursor:pointer;color:var(--ink-3)">Sign out</button></form>
+    </nav>
+
+    <div>
+      <h2 style="font-size:22px;margin-bottom:12px">Recent orders</h2>
+      <% if (!orders.length) { %>
+        <p style="color:var(--ink-3)">No orders yet. <a href="/shop" style="text-decoration:underline">Start here</a>.</p>
+      <% } else { %>
+        <table class="spec-table" style="margin-bottom:30px">
+          <% orders.slice(0,5).forEach(function(o){ %>
+            <tr>
+              <td style="width:130px"><a href="/order/<%= o.number %>" style="text-decoration:underline"><%= o.number %></a></td>
+              <td><%= fmtDate(o.created_at) %></td>
+              <td><span class="status-pill <%= o.status %>"><%= o.status %></span></td>
+              <td style="text-align:right"><%= money(o.total) %></td>
+            </tr>
+          <% }) %>
+        </table>
+      <% } %>
+
+      <h2 id="addresses" style="font-size:22px;margin:30px 0 12px">Addresses</h2>
+      <div class="two-col" style="gap:18px">
+        <% addresses.forEach(function(a){ %>
+          <div class="addr-card">
+            <strong><%= a.label || 'Home' %></strong><br>
+            <%= a.name %><br><%= a.line1 %><% if (a.line2) { %>, <%= a.line2 %><% } %><br>
+            <%= a.city %>, <%= a.state %> <%= a.pincode %><br><%= a.phone || '' %>
+          </div>
+        <% }) %>
+        <form method="post" action="/account/address" class="addr-card">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <strong style="display:block;margin-bottom:8px">Add an address</strong>
+          <div class="field"><label>Label</label><input type="text" name="label" placeholder="Home / Office" maxlength="20"></div>
+          <div class="field"><label>Name</label><input type="text" name="name" required maxlength="70"></div>
+          <div class="field"><label>Phone</label><input type="tel" name="phone" maxlength="15"></div>
+          <div class="field"><label>Address</label><input type="text" name="line1" required maxlength="120"></div>
+          <div class="field-row"><div class="field"><label>City</label><input type="text" name="city" required maxlength="60"></div><div class="field"><label>PIN</label><input type="text" name="pincode" maxlength="6"></div></div>
+          <div class="field"><label>State</label><input type="text" name="state" maxlength="60"></div>
+          <button class="btn small" type="submit">Save address</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

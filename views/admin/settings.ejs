@@ -1,0 +1,36 @@
+<% if (saved) { %><div class="ok-banner">Settings saved.</div><% } %>
+<div class="form-grid">
+  <div class="panel">
+    <div class="panel-head"><h2>Store settings</h2></div>
+    <div class="panel-body">
+      <form method="post" action="/admin/settings">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="row2">
+          <div class="field"><label>Store name</label><input type="text" name="store_name" value="<%= settings.store_name || '' %>"></div>
+          <div class="field"><label>Support email</label><input type="email" name="support_email" value="<%= settings.support_email || '' %>"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Support phone</label><input type="text" name="support_phone" value="<%= settings.support_phone || '' %>"></div>
+          <div class="field"><label>Free shipping over (₹)</label><input type="number" name="free_shipping_threshold" value="<%= settings.free_shipping_threshold || 1499 %>"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Shipping fee (₹)</label><input type="number" name="shipping_fee" value="<%= settings.shipping_fee || 79 %>"></div>
+          <div class="field"><label>Payment mode</label>
+            <select name="razorpay_mode"><option value="test" <%= settings.razorpay_mode === 'test' ? 'selected' : '' %>>Razorpay test</option><option value="live" <%= settings.razorpay_mode === 'live' ? 'selected' : '' %>>Razorpay live</option></select>
+          </div>
+        </div>
+        <button class="btn" type="submit">Save settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Payment gateway</h2></div>
+    <div class="panel-body">
+      <div class="stat-row"><span>Provider</span><b>Razorpay</b></div>
+      <div class="stat-row"><span>Mode</span><b><%= settings.razorpay_mode || 'test' %></b></div>
+      <div class="stat-row"><span>Key id</span><b style="font-size:11.5px"><%= keyId %></b></div>
+      <p class="hint" style="margin-top:12px">The key secret is held server-side and never rendered. Live keys are read from the environment; this build ships with test keys, so no money can move.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<% if (saved) { %><div class="ok-banner">Coupon saved.</div><% } %>
+<div class="cols">
+  <div class="panel">
+    <div class="panel-head"><h2>Coupons</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Type</th><th class="num">Value</th><th class="num">Min cart</th><th>Expires</th><th class="num">Used</th><th>State</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(function(c){ %>
+            <tr>
+              <td style="font-family:var(--mono);font-size:12px"><%= c.code %></td>
+              <td><%= c.type %></td>
+              <td class="num"><%= c.type === 'percent' ? c.value + '%' : money(c.value) %></td>
+              <td class="num"><%= money(c.min_cart) %></td>
+              <td style="color:var(--ink-3);font-size:12.5px"><%= c.expires_at ? fmtDate(c.expires_at) : '—' %></td>
+              <td class="num"><%= c.used_count %>/<%= c.usage_limit %></td>
+              <td><span class="pill <%= c.active ? 'paid' : 'failed' %>"><%= c.active ? 'active' : 'off' %></span></td>
+              <td>
+                <form method="post" action="/admin/coupons/<%= c.code %>/toggle">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn ghost sm" type="submit"><%= c.active ? 'Disable' : 'Enable' %></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>New coupon</h2></div>
+    <div class="panel-body">
+      <form method="post" action="/admin/coupons/save">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label>Code</label><input type="text" name="code" required maxlength="24" placeholder="MONSOON15"></div>
+        <div class="row2">
+          <div class="field"><label>Type</label><select name="type"><option value="percent">Percent off</option><option value="flat">Flat off</option></select></div>
+          <div class="field"><label>Value</label><input type="number" name="value" min="1" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Min cart (₹)</label><input type="number" name="min_cart" min="0" value="999"></div>
+          <div class="field"><label>Usage limit</label><input type="number" name="usage_limit" min="1" value="100"></div>
+        </div>
+        <div class="field"><label>Expires</label><input type="date" name="expires_at"></div>
+        <div class="field"><label>Note</label><input type="text" name="note" maxlength="120"></div>
+        <button class="btn" type="submit">Create coupon</button>
+      </form>
+    </div>
+  </div>
+</div>

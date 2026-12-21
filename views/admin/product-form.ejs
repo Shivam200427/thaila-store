@@ -1,0 +1,80 @@
+<% if (typeof saved !== 'undefined' && saved) { %><div class="ok-banner">Saved.</div><% } %>
+<% if (error) { %><div class="err"><%= error %></div><% } %>
+<form method="post" action="/admin/products/save" class="form-grid">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% if (product && product.id) { %><input type="hidden" name="id" value="<%= product.id %>"><% } %>
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2><%= product && product.id ? 'Edit product' : 'New product' %></h2></div>
+      <div class="panel-body">
+        <div class="row2">
+          <div class="field"><label>Name</label><input type="text" name="name" value="<%= product ? product.name : '' %>" required maxlength="90"></div>
+          <div class="field"><label>Slug</label><input type="text" name="slug" value="<%= product ? product.slug : '' %>" maxlength="90"><div class="hint">Leave blank to build it from the name.</div></div>
+        </div>
+        <div class="field"><label>Subtitle</label><input type="text" name="subtitle" value="<%= product ? product.subtitle : '' %>" maxlength="160"></div>
+        <div class="field"><label>Description</label><textarea name="description"><%= product ? product.description : '' %></textarea></div>
+        <div class="row3">
+          <div class="field"><label>Category</label>
+            <select name="category_id">
+              <% cats.forEach(function(c){ %><option value="<%= c.id %>" <%= product && product.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+            </select>
+          </div>
+          <div class="field"><label>Price (₹)</label><input type="number" name="price" value="<%= product ? product.price : '' %>" min="1" required></div>
+          <div class="field"><label>MRP (₹)</label><input type="number" name="mrp" value="<%= product ? product.mrp : '' %>" min="1"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Stock</label><input type="number" name="stock" value="<%= product ? product.stock : 0 %>" min="0"></div>
+          <div class="field"><label>Badge</label><input type="text" name="badge" value="<%= product && product.badge ? product.badge : '' %>" maxlength="20" placeholder="New / Bestseller"></div>
+          <div class="field"><label>Visible</label>
+            <select name="active"><option value="1" <%= !product || product.active ? 'selected' : '' %>>Live on the site</option><option value="" <%= product && !product.active ? 'selected' : '' %>>Hidden</option></select>
+          </div>
+        </div>
+        <div class="field"><label><input type="checkbox" name="featured" value="1" <%= product && product.featured ? 'checked' : '' %> style="width:auto;margin-right:8px"> Feature on the home page</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Save</h2></div>
+      <div class="panel-body">
+        <button class="btn" type="submit" style="width:100%;justify-content:center">Save product</button>
+        <a class="btn ghost" href="/admin/products" style="width:100%;justify-content:center;margin-top:8px">Cancel</a>
+      </div>
+    </div>
+
+    <% if (product && product.id) { %>
+      <div class="panel">
+        <div class="panel-head"><h2>Stock</h2></div>
+        <div class="panel-body">
+          <div class="stat-row"><span>On hand</span><b><%= product.stock %></b></div>
+          <form method="post" action="/admin/products/<%= product.id %>/stock" style="margin-top:10px;display:flex;gap:8px">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="number" name="delta" placeholder="+12 or -3" style="flex:1" required>
+            <button class="btn ghost sm" type="submit">Adjust</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Images</h2></div>
+        <div class="panel-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <% images.forEach(function(im){ %><img src="<%= im.path %>-800.jpg" alt="" style="aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line)"><% }) %>
+          </div>
+          <p class="hint">Images are managed in the catalogue import.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Archive</h2></div>
+        <div class="panel-body">
+          <form method="post" action="/admin/products/<%= product.id %>/delete" onsubmit="return confirm('Hide this product from the storefront?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn danger" type="submit">Hide from storefront</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</form>

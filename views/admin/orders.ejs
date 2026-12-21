@@ -1,0 +1,33 @@
+<div class="panel">
+  <div class="filterbar">
+    <div class="tabs">
+      <a href="/admin/orders" class="<%= status === 'all' ? 'on' : '' %>">All <b><%= countMap.all %></b></a>
+      <% ['pending','processing','packed','shipped','delivered','cancelled','returned'].forEach(function(s){ %>
+        <a href="/admin/orders?status=<%= s %>" class="<%= status === s ? 'on' : '' %>"><%= s %> <b><%= countMap[s] || 0 %></b></a>
+      <% }) %>
+    </div>
+    <form action="/admin/orders" method="get">
+      <input type="search" name="q" placeholder="Search number, name, email" value="<%= search %>">
+      <button class="btn ghost sm" type="submit">Search</button>
+    </form>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>City</th><th>Payment</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>
+        <% orders.forEach(function(o){ %>
+          <tr>
+            <td><a href="/admin/orders/<%= o.id %>" style="font-family:var(--mono);font-size:12px"><%= o.number %></a></td>
+            <td style="color:var(--ink-3);font-size:12.5px"><%= fmtDate(o.created_at) %></td>
+            <td><%= o.name %><div style="color:var(--ink-3);font-size:11.5px"><%= o.email %></div></td>
+            <td><%= o.city %></td>
+            <td><span class="pill <%= o.payment_status %>"><%= o.payment_status %></span></td>
+            <td><span class="pill <%= o.status %>"><%= o.status %></span></td>
+            <td class="num"><%= money(o.total) %></td>
+            <td><a class="btn ghost sm" href="/admin/orders/<%= o.id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

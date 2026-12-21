@@ -1,0 +1,68 @@
+<div class="wrap">
+  <div class="order-wrap">
+    <% if (justPaid) { %>
+      <div class="order-hero">
+        <div class="tick">✓</div>
+        <div>
+          <h1>Order placed</h1>
+          <p>Thanks, <%= order.name.split(' ')[0] %>. We have your order and a confirmation is on its way to <%= order.email %>.</p>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="order-hero">
+        <div>
+          <span class="eyebrow">Order</span>
+          <h1 style="margin-top:10px"><%= order.number %></h1>
+          <p>Placed <%= fmtDateTime(order.created_at) %> · <%= order.status %></p>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="order-card">
+      <h3>Progress</h3>
+      <ul class="timeline">
+        <% events.forEach(function(e){ %>
+          <li class="done">
+            <span class="dot"></span>
+            <span><%= e.status.replace('_',' ') %><% if (e.note) { %> — <span style="color:var(--ink-3)"><%= e.note %></span><% } %></span>
+            <time><%= fmtDateTime(e.at) %></time>
+          </li>
+        <% }) %>
+        <% if (order.status !== 'delivered' && order.status !== 'cancelled' && order.status !== 'returned') { %>
+          <li><span class="dot"></span><span style="color:var(--ink-3)">Estimated delivery <%= deliveryWindow() %></span><time></time></li>
+        <% } %>
+      </ul>
+    </div>
+
+    <div class="order-grid">
+      <div class="order-card">
+        <h3>Items</h3>
+        <% items.forEach(function(it){ %>
+          <div class="mini-item">
+            <img src="<%= it.image %>-800.jpg" alt="<%= it.name %>" width="48" height="58">
+            <div><%= it.name %><% if (it.variant) { %><div style="color:var(--ink-3);font-size:12px"><%= it.variant %></div><% } %></div>
+            <span class="q">×<%= it.qty %> · <%= money(it.line_total) %></span>
+          </div>
+        <% }) %>
+        <div class="summary-row" style="margin-top:12px"><span>Subtotal</span><span><%= money(order.subtotal) %></span></div>
+        <% if (order.discount) { %><div class="summary-row discount"><span>Coupon <%= order.coupon_code %></span><span>−<%= money(order.discount) %></span></div><% } %>
+        <div class="summary-row"><span>Shipping</span><span><%= order.shipping ? money(order.shipping) : 'Free' %></span></div>
+        <div class="summary-row total"><span>Paid</span><span><%= money(order.total) %></span></div>
+      </div>
+
+      <div class="order-card">
+        <h3>Delivery</h3>
+        <div class="kv"><span>Name</span><span><%= order.name %></span></div>
+        <div class="kv"><span>Phone</span><span><%= order.phone %></span></div>
+        <div class="kv"><span>Address</span><span><%= order.line1 %><% if (order.line2) { %>, <%= order.line2 %><% } %>, <%= order.city %>, <%= order.state %> <%= order.pincode %></span></div>
+        <div class="kv"><span>Payment</span><span><%= order.payment_status %> · <%= order.payment_method || '—' %></span></div>
+        <div style="margin-top:16px"><a class="link-arrow" href="/track?number=<%= order.number %>&email=<%= order.email %>">Track this order →</a></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:14px;flex-wrap:wrap">
+      <a class="btn" href="/shop">Continue shopping</a>
+      <a class="btn ghost" href="/account/orders">All your orders</a>
+    </div>
+  </div>
+</div>

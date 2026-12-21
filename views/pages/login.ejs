@@ -1,0 +1,21 @@
+<div class="wrap" style="max-width:1000px">
+  <div class="two-col" style="padding:60px 0 80px;align-items:center">
+    <div>
+      <span class="eyebrow">Account</span>
+      <h1 style="font-size:clamp(32px,4vw,52px);margin:14px 0 12px">Sign in</h1>
+      <p style="color:var(--ink-2);max-width:34ch">Your orders, addresses and saved items, in one place.</p>
+      <p class="tax-note" style="margin-top:24px">Demo account: demo@thaila.in / Demo@12345</p>
+    </div>
+    <div>
+      <% if (error) { %><div class="notice err"><%= error %></div><% } %>
+      <form method="post" action="/login">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email"></div>
+        <div class="field"><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div>
+        <button class="btn block" type="submit">Sign in</button>
+      </form>
+      <p style="margin-top:16px;font-size:14px">No account? <a href="/register" style="text-decoration:underline">Create one</a>.</p>
+    </div>
+  </div>
+</div>

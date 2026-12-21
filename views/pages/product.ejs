@@ -1,0 +1,155 @@
+<div class="wrap">
+  <nav class="breadcrumb">
+    <a href="/">Home</a> / <a href="/category/<%= p.cat_slug %>"><%= p.cat_name %></a> / <span><%= p.name %></span>
+  </nav>
+
+  <div class="pdp">
+    <div class="gallery">
+      <div class="thumbs">
+        <% images.forEach(function(im, i){ %>
+          <button type="button" class="<%= i === 0 ? 'on' : '' %>" data-src="<%= im.path %>.jpg" aria-label="View image <%= i + 1 %>">
+            <img src="<%= im.path %>-800.jpg" alt="" width="80" height="80">
+          </button>
+        <% }) %>
+      </div>
+      <div class="gallery-main">
+        <img id="gallery-main" src="<%= images[0].path %>.jpg" alt="<%= p.name %>" width="1200" height="1500">
+      </div>
+    </div>
+
+    <div class="pdp-info">
+      <span class="eyebrow"><%= p.cat_name %></span>
+      <h1 style="margin-top:12px"><%= p.name %></h1>
+      <p class="pdp-sub"><%= p.subtitle %></p>
+      <div class="pdp-rating">
+        <span class="stars"><%= '★★★★★'.slice(0, Math.round(p.rating)) %></span>
+        <span><%= p.rating %> · <%= reviews.length %> reviews</span>
+        <% if (p.stock < 15) { %><span style="color:var(--brick)">· Only <%= p.stock %> left</span><% } %>
+      </div>
+      <div class="pdp-price">
+        <%= money(p.price) %>
+        <% if (p.mrp > p.price) { %><s><%= money(p.mrp) %></s><span class="off">−<%= Math.round((1 - p.price / p.mrp) * 100) %>%</span><% } %>
+      </div>
+      <div class="tax-note">Inclusive of all taxes. GST invoice with every order.</div>
+
+      <form method="post" action="/cart/add" id="add-form" data-stock="<%= p.stock %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="productId" value="<%= p.id %>">
+        <input type="hidden" name="color" id="color-input" value="<%= colors[0] || '' %>">
+
+        <% if (colors.length) { %>
+          <div class="option-row">
+            <span>Colour — <b id="color-label" style="color:var(--ink);font-weight:500"><%= colors[0] %></b></span>
+            <div class="swatches">
+              <% colors.forEach(function(c, i){ %>
+                <button type="button" class="swatch <%= i === 0 ? 'on' : '' %>" data-color="<%= c %>"><%= c %></button>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="option-row">
+          <span>Quantity</span>
+          <div class="qty">
+            <button type="button" data-step="-1" aria-label="Decrease">−</button>
+            <input type="number" name="qty" id="qty" value="1" min="1" max="10" aria-label="Quantity">
+            <button type="button" data-step="1" aria-label="Increase">+</button>
+          </div>
+        </div>
+
+        <div class="buy-row">
+          <button class="btn" type="submit">Add to bag</button>
+          <button class="btn ghost" type="submit" name="next" value="cart">Buy now</button>
+        </div>
+      </form>
+
+      <div class="delivery-line">
+        <span>Delivers <%= deliveryWindow() %> to most PIN codes · ₹79 shipping, free over ₹1,499</span>
+      </div>
+
+      <div class="accordion">
+        <details open>
+          <summary>Details</summary>
+          <div class="body"><p><%= p.description %></p></div>
+        </details>
+        <details>
+          <summary>Specifications</summary>
+          <div class="body">
+            <table class="spec-table">
+              <% specs.forEach(function(s){ %><tr><td><%= s[0] %></td><td><%= s[1] %></td></tr><% }) %>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>Materials and care</summary>
+          <div class="body">
+            <p>Wipe with a damp cloth and mild soap. Do not machine wash leather. Store dry, and air the bag once a month if it lives in a cupboard.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Shipping and returns</summary>
+          <div class="body">
+            <p>Dispatch within 2 working days from Kanpur. Delivery in 3–5 days to metros, 5–7 to the rest of India. Returns accepted for 7 days if unused with tags on; we arrange the pickup.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="reviews">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">Reviews</span>
+        <h2 style="margin-top:10px">What buyers said</h2>
+      </div>
+    </div>
+    <div class="review-summary">
+      <div>
+        <div class="review-big"><%= p.rating %><span style="font-size:20px;color:var(--ink-3)">/5</span></div>
+        <div class="stars" style="color:var(--brick);letter-spacing:3px"><%= '★★★★★'.slice(0, Math.round(p.rating)) %></div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:6px"><%= reviews.length %> verified reviews</p>
+      </div>
+      <div class="bars">
+        <% breakdown.forEach(function(b){ const pct = reviews.length ? Math.round(b.count / reviews.length * 100) : 0; %>
+          <div class="bar-row"><span><%= b.star %> ★</span><span class="bar"><i style="width:<%= pct %>%"></i></span><span><%= b.count %></span></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <% reviews.forEach(function(r){ %>
+      <div class="review">
+        <div class="review-head">
+          <span><strong><%= r.name %></strong> · <span style="color:var(--ink-3)"><%= fmtDate(r.created_at) %></span></span>
+          <span class="stars"><%= '★★★★★'.slice(0, r.rating) %></span>
+        </div>
+        <p><%= r.body %></p>
+      </div>
+    <% }) %>
+
+    <form method="post" action="/product/<%= p.slug %>/review" style="margin-top:28px;max-width:520px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:12px">Write a review</h3>
+      <% if (!user) { %>
+        <div class="field"><label>Your name</label><input type="text" name="name" maxlength="60" required></div>
+      <% } %>
+      <div class="field-row">
+        <div class="field"><label>Rating</label>
+          <select name="rating"><option value="5">5 — very good</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1 — poor</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Review</label><textarea name="body" rows="4" maxlength="600" required placeholder="How has it held up? What would you change?"></textarea></div>
+      <button class="btn" type="submit">Post review</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><span class="section-num">Also in <%= p.cat_name %></span><h2 style="margin-top:10px">Goes with this</h2></div></div>
+    <div class="grid-4">
+      <% related.forEach(function(r){ %><%- include('../partials/product-card', { p: r }) %><% }) %>
+    </div>
+  </div>
+</section>

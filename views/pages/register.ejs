@@ -1,0 +1,21 @@
+<div class="wrap" style="max-width:1000px">
+  <div class="two-col" style="padding:60px 0 80px;align-items:center">
+    <div>
+      <span class="eyebrow">Account</span>
+      <h1 style="font-size:clamp(32px,4vw,52px);margin:14px 0 12px">Create an account</h1>
+      <p style="color:var(--ink-2);max-width:36ch">Order history, saved addresses, and a wishlist that survives closing the tab.</p>
+    </div>
+    <div>
+      <% if (error) { %><div class="notice err"><%= error %></div><% } %>
+      <form method="post" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label>Name</label><input type="text" name="name" required maxlength="70" autocomplete="name"></div>
+        <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email"></div>
+        <div class="field"><label>Mobile (optional)</label><input type="tel" name="phone" maxlength="15" autocomplete="tel"></div>
+        <div class="field"><label>Password</label><input type="password" name="password" required minlength="8" autocomplete="new-password"><div class="tax-note">At least 8 characters.</div></div>
+        <button class="btn block" type="submit">Create account</button>
+      </form>
+      <p style="margin-top:16px;font-size:14px">Already have one? <a href="/login" style="text-decoration:underline">Sign in</a>.</p>
+    </div>
+  </div>
+</div>

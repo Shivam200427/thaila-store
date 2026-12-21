@@ -1,0 +1,57 @@
+<div class="pay-shell">
+  <div class="rzp" id="rzp" data-order="<%= order.number %>" data-total="<%= order.total %>" data-csrf="<%= csrf %>">
+    <div class="rzp-top">
+      <div class="rzp-logo">T</div>
+      <div>
+        <div class="rzp-merchant">Thaila Supply Co.</div>
+        <div class="rzp-amount">Order <%= order.number %></div>
+      </div>
+      <span class="rzp-test">Test mode</span>
+    </div>
+    <div class="rzp-body">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
+        <span style="font-size:12px;color:#777">Amount payable</span>
+        <strong style="font-family:var(--mono);font-size:20px"><%= money(order.total) %></strong>
+      </div>
+      <div class="rzp-note">Test mode. No money moves. Use any of the methods below to simulate a successful or failed payment.</div>
+      <div id="rzp-error" class="rzp-fail" style="display:none"></div>
+      <div class="rzp-methods" role="tablist">
+        <button type="button" class="on" data-method="upi">UPI</button>
+        <button type="button" data-method="card">Card</button>
+        <button type="button" data-method="netbanking">Netbanking</button>
+        <button type="button" data-method="wallet">Wallet</button>
+      </div>
+
+      <div id="pane-upi" class="rzp-pane">
+        <div class="rzp-field"><label>UPI ID</label><input type="text" value="shivam@okhdfcbank" id="vpa"></div>
+        <div style="font-size:11px;color:#999">A collect request would go to this UPI app in live mode.</div>
+      </div>
+      <div id="pane-card" class="rzp-pane" style="display:none">
+        <div class="rzp-field"><label>Card number</label><input type="text" value="4111 1111 1111 1111" inputmode="numeric"></div>
+        <div class="rzp-card-row">
+          <div class="rzp-field"><label>Expiry</label><input type="text" value="12/29"></div>
+          <div class="rzp-field"><label>CVV</label><input type="text" value="123"></div>
+        </div>
+        <div class="rzp-field"><label>Name on card</label><input type="text" value="<%= order.name %>"></div>
+      </div>
+      <div id="pane-netbanking" class="rzp-pane" style="display:none">
+        <div class="rzp-field"><label>Bank</label>
+          <select><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option></select>
+        </div>
+      </div>
+      <div id="pane-wallet" class="rzp-pane" style="display:none">
+        <div class="rzp-field"><label>Wallet</label>
+          <select><option>PhonePe</option><option>Paytm</option><option>Amazon Pay</option><option>Mobikwik</option></select>
+        </div>
+      </div>
+
+      <button class="rzp-pay" id="pay-now" type="button">Pay <%= money(order.total) %></button>
+      <button class="rzp-pay" id="pay-fail" type="button" style="background:#fff;color:#8b1d13;border:1px solid #f0c9c4;margin-top:8px">Simulate a failed payment</button>
+    </div>
+    <div class="rzp-foot">
+      <span>Secured by Razorpay</span>
+      <span><%= keyId %></span>
+    </div>
+  </div>
+</div>
+<script src="/js/pay.js" defer></script>

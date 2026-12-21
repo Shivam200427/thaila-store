@@ -1,0 +1,55 @@
+<div class="wrap">
+  <div class="steps" style="padding-top:26px">
+    <span>1 — Bag</span><span class="on">2 — Delivery</span><span>3 — Payment</span>
+  </div>
+  <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+    <div class="form-errors">
+      <strong>We could not place the order yet:</strong>
+      <ul><% errors.forEach(function(e){ %><li><%= e %></li><% }) %></ul>
+    </div>
+  <% } %>
+  <div class="checkout-layout">
+    <form method="post" action="/checkout">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2 style="font-size:26px;margin-bottom:16px">Where should it go?</h2>
+      <div class="field-row">
+        <div class="field"><label>Full name</label><input type="text" name="name" required maxlength="70" value="<%= addr && addr.name ? addr.name : (user ? user.name : '') %>"></div>
+        <div class="field"><label>Mobile</label><input type="tel" name="phone" required maxlength="15" value="<%= addr && addr.phone ? addr.phone : (user && user.phone ? user.phone : '') %>"></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" name="email" required maxlength="120" value="<%= addr && addr.email ? addr.email : (user ? user.email : '') %>"></div>
+      <div class="field"><label>Flat, house, street</label><input type="text" name="line1" required maxlength="120" value="<%= addr && addr.line1 ? addr.line1 : '' %>"></div>
+      <div class="field"><label>Landmark, area (optional)</label><input type="text" name="line2" maxlength="120" value="<%= addr && addr.line2 ? addr.line2 : '' %>"></div>
+      <div class="field-row three">
+        <div class="field"><label>City</label><input type="text" name="city" required maxlength="60" value="<%= addr && addr.city ? addr.city : '' %>"></div>
+        <div class="field"><label>State</label><input type="text" name="state" required maxlength="60" value="<%= addr && addr.state ? addr.state : '' %>"></div>
+        <div class="field"><label>PIN code</label><input type="text" name="pincode" required maxlength="6" inputmode="numeric" value="<%= addr && addr.pincode ? addr.pincode : '' %>"></div>
+      </div>
+      <div class="field"><label>Delivery note (optional)</label><textarea name="notes" rows="2" maxlength="300" placeholder="Leave with the guard, call before coming…"></textarea></div>
+
+      <h3 style="font-family:var(--serif);font-size:20px;margin:22px 0 10px">Payment</h3>
+      <div class="notice" style="display:flex;justify-content:space-between;align-items:center">
+        <span>UPI, cards, netbanking and wallets via Razorpay</span>
+        <span class="mono" style="color:var(--brick)">Test mode</span>
+      </div>
+      <p class="tax-note">Nothing is charged. The gateway runs in Razorpay test mode, so you can complete the full flow with a test payment.</p>
+
+      <button class="btn block" type="submit" style="margin-top:18px">Continue to payment · <%= money(cart.total) %></button>
+    </form>
+
+    <aside class="summary">
+      <h3>Your order</h3>
+      <% cart.items.forEach(function(it){ %>
+        <div class="mini-item">
+          <img src="<%= it.image %>-800.jpg" alt="<%= it.name %>" width="48" height="58">
+          <div><%= it.name %><% if (it.color) { %><div style="color:var(--ink-3);font-size:12px"><%= it.color %></div><% } %></div>
+          <span class="q">×<%= it.qty %></span>
+        </div>
+      <% }) %>
+      <div class="summary-row" style="margin-top:10px"><span>Subtotal</span><span><%= money(cart.subtotal) %></span></div>
+      <% if (cart.discount) { %><div class="summary-row discount"><span>Coupon</span><span>−<%= money(cart.discount) %></span></div><% } %>
+      <div class="summary-row"><span>Shipping</span><span><%= cart.shipping ? money(cart.shipping) : 'Free' %></span></div>
+      <div class="summary-row total"><span>Total</span><span><%= money(cart.total) %></span></div>
+      <p class="tax-note" style="margin-top:10px">Delivers <%= deliveryWindow() %>.</p>
+    </aside>
+  </div>
+</div>
