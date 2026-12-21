@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const { connect, nowIso, hashPassword, verifyPassword } = require('./db');
@@ -20,6 +21,25 @@ app.set('view engine', 'ejs');
 app.set('views', VIEWS);
 app.set('trust proxy', 1); // Render terminates TLS in front of the app
 app.disable('x-powered-by');
+
+/* ---------------------------- asset versioning --------------------------- */
+/* Stylesheets and scripts are linked with a content hash in the query string.
+   Without it a browser that cached the previous bundle keeps running old JS for
+   up to an hour after a deploy, which is how the mobile menu once went dead on
+   a phone that had the pre-responsive store.js. The hash changes only when one
+   of these files changes, so a deploy always reaches the browser. */
+const ASSET_FILES = [
+  'css/store.css', 'css/responsive.css', 'css/admin.css', 'css/admin-responsive.css',
+  'js/store.js', 'js/admin.js', 'js/pay.js',
+];
+function assetVersion() {
+  const h = crypto.createHash('sha1');
+  for (const f of ASSET_FILES) {
+    try { h.update(fs.readFileSync(path.join(PUBLIC, f))); } catch { /* not there yet */ }
+  }
+  return h.digest('hex').slice(0, 10);
+}
+app.locals.assetV = assetVersion();
 
 /* ------------------------------- helpers ------------------------------- */
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -84,6 +104,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+  // Pages revalidate every time; the hashed asset URLs above are what gets cached.
+  res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
     "img-src 'self' data:",

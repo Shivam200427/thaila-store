@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-21T06:11:44.515Z",
+  "startedAt": "2026-12-21T06:21:21.924Z",
   "suites": [
     {
       "name": "Sanity",
@@ -10,28 +10,28 @@
           "title": "Home page renders with the catalogue",
           "status": "pass",
           "note": "",
-          "ms": 18
+          "ms": 17
         },
         {
           "id": "SA-02",
           "title": "All 48 product pages render",
           "status": "pass",
           "note": "",
-          "ms": 156
+          "ms": 154
         },
         {
           "id": "SA-03",
           "title": "Eight categories are reachable",
           "status": "pass",
           "note": "",
-          "ms": 51
+          "ms": 48
         },
         {
           "id": "SA-04",
           "title": "Cart add, update and remove work",
           "status": "pass",
           "note": "",
-          "ms": 54
+          "ms": 52
         },
         {
           "id": "SA-05",
@@ -45,21 +45,21 @@
           "title": "A test payment completes and the order shows as paid",
           "status": "pass",
           "note": "",
-          "ms": 29
+          "ms": 28
         },
         {
           "id": "SA-07",
           "title": "Admin signs in and every portal page renders",
           "status": "pass",
           "note": "",
-          "ms": 90
+          "ms": 89
         },
         {
           "id": "SA-08",
           "title": "Content pages render",
           "status": "pass",
           "note": "",
-          "ms": 37
+          "ms": 38
         }
       ],
       "passed": 8,
@@ -88,21 +88,21 @@
           "title": "Absurd quantity is capped at 10 per line",
           "status": "pass",
           "note": "",
-          "ms": 13
+          "ms": 12
         },
         {
           "id": "SP-04",
           "title": "A forged payment signature is rejected",
           "status": "pass",
           "note": "",
-          "ms": 27
+          "ms": 25
         },
         {
           "id": "SP-05",
           "title": "A signature from a different order does not verify",
           "status": "pass",
           "note": "",
-          "ms": 43
+          "ms": 40
         },
         {
           "id": "SP-06",
@@ -116,21 +116,21 @@
           "title": "Another visitor cannot read or pay someone else’s order",
           "status": "pass",
           "note": "",
-          "ms": 35
+          "ms": 33
         },
         {
           "id": "SP-08",
           "title": "Admin pages refuse an anonymous visitor",
           "status": "pass",
           "note": "",
-          "ms": 5
+          "ms": 6
         },
         {
           "id": "SP-09",
           "title": "Admin write endpoints refuse an anonymous POST",
           "status": "pass",
           "note": "",
-          "ms": 2
+          "ms": 1
         },
         {
           "id": "SP-10",
@@ -144,91 +144,91 @@
           "title": "A tampered session cookie does not inherit the real session",
           "status": "pass",
           "note": "",
-          "ms": 52
+          "ms": 50
         },
         {
           "id": "SP-12",
           "title": "SQL injection in search and filters is inert",
           "status": "pass",
           "note": "",
-          "ms": 13
+          "ms": 11
         },
         {
           "id": "SP-13",
           "title": "A script tag in a review is escaped, not executed",
           "status": "pass",
           "note": "",
-          "ms": 50
+          "ms": 48
         },
         {
           "id": "SP-14",
           "title": "Registration cannot set a role or an id",
           "status": "pass",
           "note": "",
-          "ms": 39
+          "ms": 36
         },
         {
           "id": "SP-15",
           "title": "Login throttles repeated wrong passwords",
           "status": "pass",
           "note": "",
-          "ms": 98
+          "ms": 91
         },
         {
           "id": "SP-16",
           "title": "Expired coupon and below-minimum coupon are refused",
           "status": "pass",
           "note": "",
-          "ms": 42
+          "ms": 40
         },
         {
           "id": "SP-17",
           "title": "A coupon cannot be stacked with itself",
           "status": "pass",
           "note": "",
-          "ms": 35
+          "ms": 37
         },
         {
           "id": "SP-18",
           "title": "Open redirect on the login `next` parameter is refused",
           "status": "pass",
           "note": "",
-          "ms": 37
+          "ms": 35
         },
         {
           "id": "SP-19",
           "title": "A customer cannot change an order status",
           "status": "pass",
           "note": "",
-          "ms": 54
+          "ms": 50
         },
         {
           "id": "SP-20",
           "title": "Security headers are present",
           "status": "pass",
           "note": "",
-          "ms": 9
+          "ms": 11
         },
         {
           "id": "SP-21",
           "title": "Stock cannot be pushed negative by a large order",
           "status": "pass",
           "note": "",
-          "ms": 38
+          "ms": 35
         },
         {
           "id": "SP-22",
           "title": "Path traversal in the URL is not served",
           "status": "pass",
           "note": "",
-          "ms": 9
+          "ms": 10
         },
         {
           "id": "SP-23",
           "title": "Order status endpoint rejects an invented status",
           "status": "pass",
           "note": "",
-          "ms": 45
+          "ms": 43
         }
       ],
       "passed": 23,
@@ -250,28 +250,28 @@
           "title": "Re-verified after fix: admin writes refused anonymous POSTs",
           "status": "pass",
           "note": "same case as SP-09, run again on a fresh session",
-          "ms": 2
+          "ms": 1
         },
         {
           "id": "RT-10",
           "title": "Re-verified after fix: CSRF token required on state changes",
           "status": "pass",
           "note": "same case as SP-10, run again on a fresh session",
-          "ms": 10
+          "ms": 11
         },
         {
           "id": "RT-18",
           "title": "Re-verified after fix: open redirect refused",
           "status": "pass",
           "note": "same case as SP-18, run again on a fresh session",
-          "ms": 36
+          "ms": 35
         },
         {
           "id": "RT-01",
           "title": "Re-verified: first POST of a new session carries a valid CSRF token",
           "status": "pass",
           "note": "",
-          "ms": 8
+          "ms": 10
         },
         {
           "id": "RT-02",
@@ -285,14 +285,14 @@
           "title": "Re-verified: one attacker cannot lock out every other visitor",
           "status": "pass",
           "note": "",
-          "ms": 101
+          "ms": 114
         },
         {
           "id": "RT-04",
           "title": "Re-verified: category names are searchable",
           "status": "pass",
           "note": "",
-          "ms": 7
+          "ms": 8
         }
       ],
       "passed": 8,
@@ -307,28 +307,28 @@
           "title": "Cart arithmetic: subtotal, shipping and total agree",
           "status": "pass",
           "note": "",
-          "ms": 14
+          "ms": 13
         },
         {
           "id": "RG-02",
           "title": "Shipping is charged below the free threshold",
           "status": "pass",
           "note": "",
-          "ms": 33
+          "ms": 13
         },
         {
           "id": "RG-03",
           "title": "GST line is 18 percent of the total",
           "status": "pass",
           "note": "",
-          "ms": 14
+          "ms": 13
         },
         {
           "id": "RG-04",
           "title": "WELCOME10 takes ten percent off",
           "status": "pass",
           "note": "",
-          "ms": 26
+          "ms": 25
         },
         {
           "id": "RG-05",
@@ -342,7 +342,7 @@
           "title": "Sorting by price ascends",
           "status": "pass",
           "note": "",
-          "ms": 7
+          "ms": 8
         },
         {
           "id": "RG-07",
@@ -363,49 +363,49 @@
           "title": "A paid order decrements stock by the quantity bought",
           "status": "pass",
           "note": "",
-          "ms": 34
+          "ms": 37
         },
         {
           "id": "RG-10",
           "title": "A new review appears on the product page",
           "status": "pass",
           "note": "",
-          "ms": 55
+          "ms": 50
         },
         {
           "id": "RG-11",
           "title": "Admin analytics revenue equals the sum of paid orders",
           "status": "pass",
           "note": "",
-          "ms": 47
+          "ms": 44
         },
         {
           "id": "RG-12",
           "title": "Admin can move an order to shipped and the customer sees it",
           "status": "pass",
           "note": "",
-          "ms": 70
+          "ms": 69
         },
         {
           "id": "RG-13",
           "title": "Unknown product returns 404, not a stack trace",
           "status": "pass",
           "note": "",
-          "ms": 3
+          "ms": 5
         },
         {
           "id": "RG-14",
           "title": "Guest checkout works without an account",
           "status": "pass",
           "note": "",
-          "ms": 21
+          "ms": 14
         },
         {
           "id": "RG-15",
           "title": "A failed payment leaves the order unpaid and retry succeeds",
           "status": "pass",
           "note": "",
-          "ms": 34
+          "ms": 32
         }
       ],
       "passed": 15,
@@ -420,14 +420,14 @@
           "title": "Browse to delivery: one order touches cart, stock, payment, admin and analytics",
           "status": "pass",
           "note": "",
-          "ms": 94
+          "ms": 85
         },
         {
           "id": "IN-02",
           "title": "Payment record keeps the gateway ids and the verified signature",
           "status": "pass",
           "note": "",
-          "ms": 84
+          "ms": 76
         },
         {
           "id": "IN-03",
@@ -441,32 +441,68 @@
           "title": "Account order history matches what the storefront created",
           "status": "pass",
           "note": "",
-          "ms": 68
+          "ms": 62
         },
         {
           "id": "IN-05",
           "title": "Wishlist toggle persists for the signed-in customer",
           "status": "pass",
           "note": "",
-          "ms": 50
+          "ms": 48
         },
         {
           "id": "IN-06",
           "title": "Contact form stores a message and confirms to the visitor",
           "status": "pass",
           "note": "",
-          "ms": 9
+          "ms": 8
         }
       ],
       "passed": 6,
       "failed": 0
+    },
+    {
+      "name": "CSP and cache wiring",
+      "key": "csp",
+      "cases": [
+        {
+          "id": "CSP-01",
+          "title": "No page ships an inline event handler (the CSP blocks them)",
+          "status": "pass",
+          "note": "",
+          "ms": 174
+        },
+        {
+          "id": "CSP-02",
+          "title": "No page ships an inline script block",
+          "status": "pass",
+          "note": "",
+          "ms": 188
+        },
+        {
+          "id": "CSP-03",
+          "title": "Every stylesheet and script link carries a version hash",
+          "status": "pass",
+          "note": "",
+          "ms": 183
+        },
+        {
+          "id": "CSP-04",
+          "title": "Pages are revalidated and the versioned bundle is cacheable",
+          "status": "pass",
+          "note": "",
+          "ms": 11
+        }
+      ],
+      "passed": 4,
+      "failed": 0
     }
   ],
-  "total": 60,
-  "passed": 60,
+  "total": 64,
+  "passed": 64,
   "failed": 0,
-  "durationMs": 2117,
-  "finishedAt": "21 Dec 2026, 11:41 am",
+  "durationMs": 2585,
+  "finishedAt": "21 Dec 2026, 11:51 am",
   "base": "http://127.0.0.1:4174",
   "node": "v22.24.0"
 }

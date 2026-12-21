@@ -802,6 +802,90 @@ function defineSuites(ctx) {
     const after = await c.get('/contact?sent=1');
     includes(after.text, 'we have your message');
   });
+
+  /* ------------------------ csp and cache wiring ------------------------- */
+  /* Every interactive control on this site is wired in an external file under
+     /public/js, because the CSP ships script-src 'self': an inline handler is
+     blocked by the browser and the control silently does nothing. These tests
+     fail if a page goes back to inline wiring, or if an asset link loses the
+     content hash that makes a deploy reach a browser holding an old copy. */
+  const INLINE_HANDLER = /\s+on(?:click|change|submit|input|load|error|keyup|keydown|keypress|focus|blur|mouseover|mouseout|mouseenter|mouseleave|touchstart|touchend|scroll|reset)\s*=\s*["']/gi;
+  const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>[\s\S]*?<\/script>/gi;
+
+  async function crawlPages() {
+    const out = [];
+    const anon = makeClient();
+    const publicPages = ['/', '/shop', '/shop?sort=price-asc', '/category/tiffins', '/product/bhandar-24l-office-backpack',
+      '/search?q=bag', '/cart', '/checkout', '/about', '/faq', '/contact', '/track', '/login', '/register', '/wishlist'];
+    for (const u of publicPages) {
+      const r = await anon.get(u);
+      out.push({ url: u, html: r.text });
+    }
+    const admin = makeClient();
+    const login = await admin.get('/admin/login');
+    await admin.post('/admin/login', { form: { _csrf: admin.csrfFrom(login.text), email: 'admin@thaila.in', password: 'Admin@12345', next: '/admin' } });
+    const adminPages = ['/admin', '/admin/orders', '/admin/orders?status=shipped', '/admin/products', '/admin/customers', '/admin/analytics', '/admin/coupons', '/admin/settings', '/admin/qa'];
+    for (const u of adminPages) {
+      const r = await admin.get(u);
+      out.push({ url: u, html: r.text });
+    }
+    const orders = await admin.get('/admin/orders');
+    const orderHref = (orders.text.match(/href="(\/admin\/orders\/\d+)"/) || [])[1];
+    if (orderHref) {
+      const r = await admin.get(orderHref);
+      out.push({ url: orderHref, html: r.text });
+    }
+    const products = await admin.get('/admin/products');
+    const editHref = (products.text.match(/href="(\/admin\/products\/\d+\/edit)"/) || [])[1];
+    if (editHref) {
+      const r = await admin.get(editHref);
+      out.push({ url: editHref, html: r.text });
+    }
+    return out;
+  }
+
+  test('csp', 'CSP-01', 'No page ships an inline event handler (the CSP blocks them)', async () => {
+    const pages = await crawlPages();
+    eq(pages.length >= 20, true, 'crawled pages');
+    const bad = [];
+    for (const p of pages) {
+      const hits = p.html.match(INLINE_HANDLER);
+      if (hits) bad.push(`${p.url} → ${[...new Set(hits.map((h) => h.trim()))].slice(0, 4).join(', ')}`);
+    }
+    eq(bad.length, 0, 'inline handlers found: ' + bad.join(' | '));
+  });
+
+  test('csp', 'CSP-02', 'No page ships an inline script block', async () => {
+    const pages = await crawlPages();
+    const bad = [];
+    for (const p of pages) {
+      const hits = p.html.match(INLINE_SCRIPT);
+      if (hits) bad.push(`${p.url} → ${hits.length} block(s)`);
+    }
+    eq(bad.length, 0, 'inline scripts found: ' + bad.join(' | '));
+  });
+
+  test('csp', 'CSP-03', 'Every stylesheet and script link carries a version hash', async () => {
+    const pages = await crawlPages();
+    const bad = [];
+    for (const p of pages) {
+      const refs = [...p.html.matchAll(/(?:href|src)="((?:\/css|\/js)\/[^"]+)"/g)].map((m) => m[1]);
+      for (const r of refs) if (!/\?v=[a-f0-9]{6,}/.test(r)) bad.push(`${p.url} → ${r}`);
+    }
+    eq(bad.length, 0, 'unversioned assets: ' + bad.join(' | '));
+  });
+
+  test('csp', 'CSP-04', 'Pages are revalidated and the versioned bundle is cacheable', async () => {
+    const c = makeClient();
+    const page = await c.get('/');
+    includes(String(page.headers.get('cache-control')), 'no-cache', 'page cache-control');
+    const css = (page.text.match(/href="(\/css\/store\.css\?v=[a-f0-9]+)"/) || [])[1];
+    assert(css, 'home page links a versioned store.css');
+    const asset = await c.get(css);
+    status(asset, 200, 'versioned stylesheet');
+    includes(String(asset.headers.get('cache-control')), 'max-age', 'asset cache-control');
+    includes(String(page.headers.get('content-security-policy')), "script-src 'self'", 'csp header');
+  });
 }
 
 /* -------------------------------- runner --------------------------------- */
@@ -858,7 +942,7 @@ async function main() {
     console.log(`${mark}  ${c.id}  ${c.title}${status === 'fail' ? '\n        → ' + note : ''}`);
   }
 
-  const names = { sanity: 'Sanity', spoof: 'Spoof (security abuse)', regression: 'Regression', retesting: 'Retesting', integration: 'Integration' };
+  const names = { sanity: 'Sanity', spoof: 'Spoof (security abuse)', regression: 'Regression', retesting: 'Retesting', integration: 'Integration', csp: 'CSP and cache wiring' };
   for (const [suite, list] of bySuite) {
     results.suites.push({
       name: names[suite] || suite,

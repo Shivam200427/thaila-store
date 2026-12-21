@@ -7,8 +7,8 @@
 <meta name="description" content="Thaila makes backpacks, purses, wallets, tiffins and bottles in Indirapuram, Ghaziabad. Free delivery over ₹1,499, 7-day returns.">
 <link rel="preload" href="/fonts/BodoniModa-400-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Karla-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/store.css">
-<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/store.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/responsive.css?v=<%= assetV %>">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -17,6 +17,6 @@
 <%- include('partials/header') %>
 <main id="main"><%- body %></main>
 <%- include('partials/footer') %>
-<script src="/js/store.js" defer></script>
+<script src="/js/store.js?v=<%= assetV %>" defer></script>
 </body>
 </html>

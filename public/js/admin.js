@@ -12,6 +12,8 @@
     document.body.style.overflow = open ? 'hidden' : '';
   }
   if (sideBtn) sideBtn.addEventListener('click', function () { setSide(!side.classList.contains('open')); });
+  var sideClose = document.getElementById('side-close');
+  if (sideClose) sideClose.addEventListener('click', function () { setSide(false); });
   if (scrim) scrim.addEventListener('click', function () { setSide(false); });
   if (side) side.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setSide(false); }); });
 

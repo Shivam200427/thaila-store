@@ -189,6 +189,7 @@ module.exports = function mount(app, ctx) {
     // price is never taken from the request: it is read back from the product row
     commitSession(req);
     if (req.body.ajax) return res.json({ ok: true, cartCount: items.reduce((n, i) => n + i.qty, 0) });
+    if (req.body.next === 'checkout') return res.redirect('/checkout');
     res.redirect(req.body.next === 'cart' ? '/cart' : `/cart?added=${p.id}`);
   });
 

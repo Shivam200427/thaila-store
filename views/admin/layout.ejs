@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= title %></title>
-<link rel="stylesheet" href="/css/admin.css">
-<link rel="stylesheet" href="/css/admin-responsive.css">
+<link rel="stylesheet" href="/css/admin.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/admin-responsive.css?v=<%= assetV %>">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -13,6 +13,7 @@
   <div class="scrim" id="scrim"></div>
   <aside class="side" id="admin-side">
     <div class="brand">Thaila<small>Super admin</small></div>
+    <button class="side-close" id="side-close" aria-label="Close menu">×</button>
     <nav>
       <a href="/admin" class="<%= active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
       <a href="/admin/orders" class="<%= active === 'orders' ? 'on' : '' %>">Orders</a>
@@ -41,7 +42,7 @@
     <div class="content"><%- body %></div>
   </div>
 </div>
-<script src="/js/admin.js" defer></script>
+<script src="/js/admin.js?v=<%= assetV %>" defer></script>
 
 </body>
 </html>
