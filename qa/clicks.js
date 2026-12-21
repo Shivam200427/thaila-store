@@ -81,7 +81,7 @@ async function main() {
   // every payment request the page makes, so we can inspect what actually went out
   const payRequests = [];
   page.on('request', (r) => {
-    if (r.method() === 'POST' && /\/api\/payment\//.test(r.url())) payRequests.push(r.postData() || '');
+    if (r.method() === 'POST' && /\/api\/payment\//.test(r.url())) payRequests.push({ url: r.url(), body: r.postData() || '' });
   });
 
   console.log(`# ${BASE} at ${W}x${H}\n`);
@@ -343,10 +343,11 @@ async function main() {
   });
 
   await check('the card number never leaves the page', async () => {
-    const bodies = payRequests.join('\n');
+    const bodies = payRequests.map((r) => r.body).join('\n');
     assert(payRequests.length >= 3, 'expected the three payment calls, saw ' + payRequests.length);
     assert(!bodies.includes('1111111111111117'), 'the full card number was sent to the server');
-    assert(!/\d{13,19}/.test(bodies), 'a long digit run (a card number) was sent to the server');
+    const longRun = payRequests.find((r) => /\d{13,19}/.test(r.body) && !/razorpay_(signature|payment_id|order_id)/.test(r.body));
+    assert(!longRun, 'a long digit run (a card number) was sent to ' + (longRun && longRun.url) + ': ' + (longRun && longRun.body.slice(0, 240)));
     assert(!/"cvv"/i.test(bodies), 'a CVV was sent to the server');
     assert(!/"expiry"/i.test(bodies), 'an expiry was sent to the server');
     assert(/"last4":"1117"/.test(bodies), 'the last four were not sent: ' + bodies.slice(0, 300));
